@@ -18,11 +18,12 @@ works on the device, with its own menu entry; Experimental stays.
    `start.sh`, restores the screen with a full refresh, and resumes the interface.
 
 ## Add a program
+Example: `kindle/homebrew/Doom/start.sh`, which runs `/mnt/us/doom/doom` (copied separately, see `../doom`).
 Make a folder in `homebrew` with a `start.sh`; it starts in that folder. Names: letters, digits,
 space, `.`, `-`, `_`. The first 10 are shown. Output goes to `homebrew/last-run.log`.
 
 ## Install over USB, without a serial console
-The install package works on the device (2026-12-22). The uninstall package has only run in emulation.
+Install, uninstall and reinstall all work on the device (2026-12-22), also after a reboot.
 1. Settings must show "Kindle 1.2 (299870016)" at the bottom. Other versions won't offer the update.
 2. Copy `kindle/Update_homebrew_install.bin` to the top folder of the Kindle drive, and eject.
 3. Plug in the power adapter. Home > Menu > Settings > Menu > Update Your Kindle > OK.
@@ -72,6 +73,13 @@ Java for the device must avoid anything after 1.4, including `+` on strings (`St
 `x.class` (this broke it on the device once). `build.sh` runs Java's verifier (`Verify.java`) to catch that.
 `homebrew/launcher.log` on the drive says how the last startup went.
 
+## Finding out more about the interface
+The classes were not decompiled. What worked: `javap -p` for signatures, and running the real thing:
+add a class to `WORKDIR/drv` that walks live objects by reflection, and call it from `sim/Drv.java`.
+A stack trace printed from our own booklet shows which framework calls Amazon's code makes.
+The simulator runs with Java's verifier off and has no serial number, so it accepts more than the device does
+(`build.sh` runs the verifier over our classes; `k1` in a `ui.sh` script sets the device code).
+
 ## Booklet API (com.amazon.ebook.framework, firmware 1.2)
 Names are obfuscated; meanings were found by running it.
 - `framework.a` booklet interface; `framework.d` base class with defaults. `Main-Class` in the
@@ -97,5 +105,6 @@ Names are obfuscated; meanings were found by running it.
 - `config/framework-menu.conf` looks like a menu definition but Home ignores it.
 
 ## Not verified
-- `Update_homebrew_uninstall.bin` on the device, and `setup.sh install` / `uninstall` from the console.
+- `setup.sh install` / `uninstall` typed on the console (the packages run the same script; `try` works).
+- The turn-itself-off switch and the recovery options, on the device.
 - Sleep: the interface can't put the Kindle to sleep while a program runs.

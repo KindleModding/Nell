@@ -50,6 +50,17 @@ running programs. (Console settings only; no login details.)
 - Adding USB Ethernet would require cross-compiling a `g_ether` gadget module for
   `2.6.10-lab126` PXA255 (Lab126 published the K1 kernel GPL source).
 
+## Updates and recovery
+
+- Updates are not signed. `Update_*.bin` (type `FC02`, KindleTool `ota -d k1`) is offered in Settings if
+  from <= installed < to; firmware 1.2 is 299870016. `/usr/sbin/otaup` checks MD5s and runs every `.ffs`/`.sh`
+  that KindleTool listed, as root. Working example: `launcher/update/`.
+- `update*.bin` of type `FB01` is a full image, flashed by the recovery system ("Firmware update" in the
+  service menu: hold Home while resetting). Exactly one may be on the drive. For 1.2:
+  `~/k1/extracted/update-016-KU3-029987.bin`, md5 `f9065e4265ca976afb28414d91b392fe`. Not tried.
+- Factory reset rebuilds `/opt` from `/usr/default/opt.tar.gz`. Not tried. It may change the root password.
+- While USB is connected `/mnt/us` is unmounted; writing there says "Read-only file system".
+
 ## Key files in the extracted tree
 
 - `extracted/fw/uImage` / `kernel` — kernel (u-boot `uImage`, PXA255, 2.6.10-lab126)
