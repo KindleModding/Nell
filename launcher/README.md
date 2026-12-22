@@ -21,7 +21,31 @@ works on the device, with its own menu entry; Experimental stays.
 Make a folder in `homebrew` with a `start.sh`; it starts in that folder. Names: letters, digits,
 space, `.`, `-`, `_`. The first 10 are shown. Output goes to `homebrew/last-run.log`.
 
-## Put it on the Kindle
+## Install over USB, without a serial console
+The install package works on the device (2026-12-22). The uninstall package has only run in emulation.
+1. Settings must show "Kindle 1.2 (299870016)" at the bottom. Other versions won't offer the update.
+2. Copy `kindle/Update_homebrew_install.bin` to the top folder of the Kindle drive, and eject.
+3. Plug in the power adapter. Home > Menu > Settings > Menu > Update Your Kindle > OK.
+4. When Home is back: Menu > Homebrew. What happened is in `homebrew-install.txt` on the drive.
+5. Programs go in `homebrew/NAME/start.sh`.
+
+To remove it, do the same with `kindle/Update_homebrew_uninstall.bin`; programs stay on the drive.
+Don't put both files on the drive at once.
+
+How: updates aren't signed. Settings checks the type, device code and version (from <= installed < to),
+then `/usr/sbin/otaup` checks MD5s and runs the package's scripts as root. Ours (`update/`) runs
+`setup.sh install` and copies two files; no partition is flashed.
+
+Safety: the launcher counts startups that don't get as far as Home and turns itself off after 3;
+installing again turns it back on. That doesn't cover a Kindle that hangs before loading it.
+
+Recovery, mildest first: the uninstall package; on the console, delete
+`/opt/amazon/ebook/booklet/K1Launcher.jar` and reboot; hold Home while resetting for the service menu
+(igorsk's blog, part 2), which has Firmware Reset (rebuilds `/opt`, reportedly erases books) and Firmware update
+(reflash from a full `update-016-KU3-029987.bin`). Reset and reflash may change the serial password. Untested here.
+
+## Install from the serial console
+While USB is connected the Kindle unmounts `/mnt/us`, so commands there fail ("Read-only file system").
 Copy `kindle/homebrew` to the drive as `homebrew`, and `kindle/setup.sh` and `kindle/K1Launcher.jar`
 into a folder `launcher`. Eject. On the serial console: `sh /mnt/us/launcher/setup.sh check`, then
 `try` (until the next reboot) or `install` (permanent, after a reboot). `uninstall` removes it.
@@ -38,10 +62,11 @@ A factory reset should also restore `/opt` (from `/usr/default/opt.tar.gz`, per 
 | `src/HomeMenu.java` | the entry in Home's menu |
 | `k1screen.c` | saves and restores the screen, empties the keyboard queue |
 | `build.sh`, `java14.py` | build into `kindle/`; relabel classes as Java 1.4 and check library calls |
+| `update/` | scripts for the USB packages; `update/build.sh` makes them (needs KindleTool), after `build.sh` |
 | `kindle/` | what goes on the device |
 | `sim/setup_ui.sh`, `ui.sh`, `Drv.java` | **run the Kindle's real interface on the PC**, send it keys, take screenshots |
 | `sim/test_ui.sh WORKDIR` | end-to-end test of the launcher, ~45 s |
-| `sim/test_setup.sh WORKDIR` | `setup.sh` inside the Kindle's root filesystem, ~4 s |
+| `sim/test_setup.sh WORKDIR` | `setup.sh` and the USB packages inside the Kindle's root filesystem, ~10 s |
 
 Java for the device must avoid anything after 1.4, including `+` on strings (`StringBuilder`) and
 `x.class` (this broke it on the device once). `build.sh` runs Java's verifier (`Verify.java`) to catch that.
@@ -72,14 +97,5 @@ Names are obfuscated; meanings were found by running it.
 - `config/framework-menu.conf` looks like a menu definition but Home ignores it.
 
 ## Not verified
-- Whether `install` / `uninstall` (not just `try`) were used on the device.
+- `Update_homebrew_uninstall.bin` on the device, and `setup.sh install` / `uninstall` from the console.
 - Sleep: the interface can't put the Kindle to sleep while a program runs.
-
-## Idea, not built: install without a serial console
-Read from the stock files, not tested. Settings > Menu > "Update Your Kindle" takes an
-`Update_*.bin` from the drive. The framework checks magic, device code and version range, then
-`/usr/sbin/otaup` checks MD5s only (no signature) and runs the package's scripts as root while
-`/opt` is writable. `kindletool create ota -d k1` makes that format. A small package could do what
-`setup.sh install` does, without flashing any partition. Open: whether a Kindle already on 1.2
-accepts the version range.
-A factory reset rebuilds `/opt` from the read-only root.

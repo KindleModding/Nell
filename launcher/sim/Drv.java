@@ -1,5 +1,5 @@
 import java.awt.*;import java.awt.event.*;import java.awt.image.*;import java.io.*;
-/** Starts the framework, then plays a script: numbers = key codes, "NAME.png" = screenshot, "wN" = wait N ms, "scan" = find codes that change the screen */
+/** Starts the framework, then plays a script: numbers = key codes, "NAME.png" = screenshot, "wN" = wait N ms, "k1" = be a Kindle 1 for the update check (no serial number here), "scan" = find codes that change the screen */
 public class Drv {
  static Robot r; static Frame f;
  static BufferedImage shot(){ return r.createScreenCapture(new Rectangle(0,0,600,800)); }
@@ -12,6 +12,7 @@ public class Drv {
    String out=System.getProperty("drv.out");
    for(String s:System.getProperty("drv.script").split(",")){
     if(s.endsWith(".png")) javax.imageio.ImageIO.write(shot(),"png",new File(out,s));
+    else if(s.equals("k1")){ for(java.lang.reflect.Field x:Class.forName("com.amazon.ebook.framework.impl.k").getDeclaredFields()) if(x.getName().equals("C")&&x.getType()==short.class){ x.setAccessible(true); x.setShort(null,(short)1); } }
     else if(s.startsWith("w")) Thread.sleep(Integer.parseInt(s.substring(1)));
     else if(s.startsWith("ask:")){ try{ Object o=null; Class c=Class.forName(s.substring(4)); java.lang.reflect.Constructor k=c.getDeclaredConstructor(); k.setAccessible(true); o=k.newInstance(); Object n=null; for(java.lang.reflect.Method m:c.getMethods()) if(m.getParameterCount()==0&&(m.getName().equals("A")||m.getName().equals("a")||m.getName().equals("D")||m.getName().equals("getName"))){ m.setAccessible(true); Object v; try{v=m.invoke(o);}catch(Throwable e){v=e.getCause();} String t=String.valueOf(v); if(v instanceof Object[])t=java.util.Arrays.toString((Object[])v); if(v instanceof int[])t=java.util.Arrays.toString((int[])v); System.out.println("DRV ask "+s.substring(4)+"."+m.getName()+" = "+t); } }catch(Throwable e){System.out.println("DRV ask "+s+" "+e);} }
     else if(s.startsWith("scan")){ String[] p=s.split(":"); for(int c=Integer.parseInt(p[1]);c<Integer.parseInt(p[2]);c++){ BufferedImage b=shot(); key(c,65535,0); Thread.sleep(90); int d=diff(b,shot()); if(d>0) System.out.println("DRV code "+c+" changed "+d); } }

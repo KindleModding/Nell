@@ -9,6 +9,7 @@ EB=${K1_EB:-/opt/amazon/ebook}
 HERE=${K1_SRC:-/mnt/us/launcher}
 HB=${K1_HOME:-/mnt/us/homebrew}
 JAR=$EB/booklet/K1Launcher.jar
+STARTS=$EB/homebrew-starts  # the launcher's count of startups that failed
 BK=$EB/homebrew-backup      # made by the first version, which did replace two files
 TRY=/tmp/k1try
 PREFS=prefs/com.amazon.ebook.booklet.home/com.amazon.ebook.booklet.home.prefs.default
@@ -71,6 +72,7 @@ install)
     [ -d $TRY ] && die "'try' is active; reboot first"
     old && undo_old
     check
+    rm -f $STARTS
     cp $HERE/K1Launcher.jar $JAR.new && cmp $HERE/K1Launcher.jar $JAR.new && mv $JAR.new $JAR \
         || { rm -f $JAR.new; die "copy failed (is /opt full?)"; }
     sync
@@ -81,7 +83,7 @@ uninstall)
     if old; then undo_old
     else
         [ -f $JAR ] || die "it is not installed"
-        rm $JAR
+        rm $JAR; rm -f $STARTS
         sync
     fi
     echo "Uninstalled. Reboot to finish."

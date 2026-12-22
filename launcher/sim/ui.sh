@@ -19,3 +19,4 @@ CP=$(ls $E/lib/*.jar $E/booklet/*.jar | tr '\n' ':')/opt/usr/java/lib/libjnisyst
 java -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:+RelaxAccessControlCheck -Djava.library.path=$W/jl -Xmx256m \
   -Ddrv.out=$W/run -Ddrv.script=$SCRIPT -cp $W/drv:$CP -Ddebug=1 -Dcheck_comm_stack=true -Dallow_demo=false -Dawt_fb_enable=0 \
   -Dextkeyboard=false -Dconfig=$E/config/framework-unix.conf -DENABLE_SEARCH_INDEXING_THREAD=false Drv > $W/run/$T.log 2>&1
+[ ! -f /tmp/.framework_update ] || cp /tmp/.framework_update $W/run/$T.update

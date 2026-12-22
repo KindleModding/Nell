@@ -28,6 +28,8 @@ public class Launcher extends com.amazon.ebook.framework.d
         implements com.amazon.ebook.framework.gui.event.b {
 
     static final String DIR = "/mnt/us/homebrew";
+    /** One byte per startup that has not reached Home yet. At 3 the launcher stays out of the way. */
+    static final String STARTS = "/opt/amazon/ebook/homebrew-starts";
     static final int EXEC_PORT = 10699;
     static final int OPEN = 1069;               // our own message number; Amazon's go up to 80
     static final int MAX = 10, TOP = 90, ROW = 60;
@@ -45,6 +47,13 @@ public class Launcher extends com.amazon.ebook.framework.d
     public void C() {
         try {
             super.C();
+            if (new File(STARTS).length() >= 3) {
+                log("turned off: the last 3 startups did not finish; install again to turn on", null);
+                return;
+            }
+            FileOutputStream starts = new FileOutputStream(STARTS, true);
+            starts.write('.');
+            starts.close();
             com.amazon.ebook.framework.a me = this;
             p events = p.a();
             events.a(me, (com.amazon.ebook.framework.gui.event.b) this);
@@ -75,6 +84,7 @@ public class Launcher extends com.amazon.ebook.framework.d
             try {
                 for (int i = 0; i < 300; i++) {
                     if (com.amazon.ebook.booklet.home.HomeMenu.install("Homebrew", OPEN)) {
+                        new File(STARTS).delete();
                         log("menu entry added", null);
                         return;
                     }
