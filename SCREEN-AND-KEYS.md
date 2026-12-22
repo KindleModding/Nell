@@ -11,6 +11,10 @@ Start a new program from `fb/fbhello.c` or `fb/room.c`, and add it to `fb/build.
 - `0x46DB` UPDATE_DISPLAY: arg 0 = changed parts, 1 = full refresh.
 - `0x46DD` UPDATE_PARTIAL: `{x1, y1, x2, y2, which_fx = -1, buffer = NULL}`; x1 and the width
   must be multiples of 8, x2/y2 are exclusive.
+- Let y1/y2 reach some rows past the change, ideally to multiples of 8. When Frotz's area ended right
+  at a letter's last row, letters lost their bottoms on the device. The driver sends all rows (checked in
+  its code), so the display controller is suspected, not proven.
+  With the extra rows, letters are complete on the device.
 - Others, from disassembly only: 0x46DC splash, 0x46DE async update, 0x46E1 clear,
   0x46E4 fx, 0x46E6 auto power.
 - Updates are silently ignored while the device is asleep.
@@ -32,7 +36,16 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
   paused. Events queue up during screen updates. Back can bounce (16 ms).
 - Codes: Next page right 124, left 104; Previous page 109; Back 91; Backspace 14; Enter 28;
   Alt 56; Shift 42; AA 90; period 52; Space 57; scroll wheel click 92; letters and digits as
-  in Linux `input.h`. The wheel itself has a separate driver, not explored.
+  in Linux `input.h`.
+- Wheel up 122 and down 123, Symbol 95, and AA 90 work on the device (Frotz).
+- More codes, from the stock interface's own table in `libmicrowindowsawt.so` (data at 0x1c2bc:
+  Java key, character, code), not all tried on the device: wheel up 122, down 123, `/` 53, `@` 94,
+  Symbol 95, Home 98, Search 127, volume 114 and 115. 122 did show up twice in an early key test.
+- `k1key.c`: `key_wait()` gives one event at a time, `key_char()` the character on a key.
+
+## Text
+- `k1text.c` draws DejaVu Serif and Sans Mono (3 sizes, bold, italic), black and white only.
+  `genfont.py` makes `fonts.c`. `frotz/port/kindle.c` shows how to use it with few screen updates.
 
 ## Running programs
 - `sh run.sh PROG` pauses `cvm` with SIGSTOP and always resumes it. If it is ever left
@@ -52,6 +65,7 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
   (407); `rename()` (382) is also too new. Use raw calls with `long[2]`:
   `syscall(__NR_gettimeofday, tv, 0)`, `syscall(__NR_nanosleep, ts, 0)`,
   `syscall(__NR_rename, a, b)`. qemu hides this; the build scripts reject calls above 285.
+- `opendir()` and `fstat()` need `statx` (397), too new. Use `fb/k1dir.c` to list a folder.
 - There is no libm, and integer division is slow.
 
 ## Testing without the device

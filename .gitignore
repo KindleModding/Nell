@@ -36,3 +36,7 @@ __pycache__/
 
 # Launcher build output and UI emulation
 /launcher/out/
+
+# Frotz: unpacked by frotz/build.sh from upstream/ plus the patch
+/frotz/src/
+/frotz/out/

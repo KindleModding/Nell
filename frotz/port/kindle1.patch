@@ -1,0 +1,23 @@
+diff --git a/src/common/screen.c b/src/common/screen.c
+index f5b5527..10a81d1 100644
+--- a/src/common/screen.c
++++ b/src/common/screen.c
+@@ -384,7 +384,8 @@ void screen_word(const zchar * s)
+ 		screen_char(*s++);
+ 
+ 	if (units_left() < (width = os_string_width(s))) {
+-		if (s[os_string_width(s)-1] == ' ')
++		/* A width in pixels is not an index: look for a lone space. */
++		if (s[0] == ' ' && s[1] == 0)
+ 			last_char_space = TRUE;
+ 
+ 		if (!enable_wrapping) {
+@@ -832,6 +833,8 @@ void restart_screen(void)
+ 		cwp->attribute = 8;
+ 	}
+ 
++	cwp = wp + cwin;	/* the loop left it past the end */
++
+ 	/* Prepare lower/upper windows and status line */
+ 	wp[0].attribute = 15;
+ 
