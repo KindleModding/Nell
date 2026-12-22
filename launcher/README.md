@@ -53,7 +53,10 @@ Names are obfuscated; meanings were found by running it.
   manifest names the booklet. Needs a no-argument constructor.
 - `getName()` unique name; `C()` init; `c()` opened; `a(gui.q, Graphics)` paint;
   `a(gui.q, Graphics, String)` draw the title; `gui.n[] a()` items the wheel can select.
-- `gui.n(x, y, w, h, false, gui.c)` a selectable item; `gui.c.a(int)` is called on click.
+- `gui.n(x, y, w, h, start, gui.c)` a selectable item; `gui.c.a(int)` is called on click; `start`
+  true: the wheel starts there. The Menu button is one too and must be in the list, or the wheel can't
+  reach it: `gui.a.b.a().a(booklet, menu)`, with `framework.d.b` as the menu. Needs reflection, because
+  `gui.a` is also an interface. (`framework.d.a(ArrayList)` adds lines inside that menu instead.)
 - `gui.event.p.a()` event manager. In `C()`, register with its `a(booklet, x)`, where x is an
   `event.b` (messages), `event.a` (keys) or `gui.d` (selectable items).
 - `event.b`: `D()` returns the message numbers it answers. 9 Experimental, 50 Minesweeper

@@ -35,6 +35,7 @@ public class Launcher extends com.amazon.ebook.framework.d
     String[] apps = new String[0];
     String status = null;
     boolean running = false;
+    int first = 0;                              // where the wheel starts: the last program used
 
     public Launcher() { super(); }
 
@@ -105,6 +106,7 @@ public class Launcher extends com.amazon.ebook.framework.d
                 if (safe(names[i]) && new File(new File(DIR, names[i]), "start.sh").isFile())
                     found.add(names[i]);
         }
+        if (first >= found.size()) first = 0;
         apps = (String[]) found.toArray(new String[found.size()]);
     }
 
@@ -123,9 +125,26 @@ public class Launcher extends com.amazon.ebook.framework.d
     public n[] a() {
         ArrayList items = new ArrayList();
         for (int i = 0; i < apps.length; i++)
-            items.add(new n(60, TOP + i * ROW, 480, ROW - 20, false, new Pick(this, i)));
-        items = a(items);               // adds the standard Menu entry
+            items.add(new n(60, TOP + i * ROW, 480, ROW - 20, i == first, new Pick(this, i)));
+        try {
+            n menu = (n) menuButton();
+            menu.a(apps.length == 0);   // "start here" flag
+            items.add(menu);
+        }
+        catch (Throwable t) { t.printStackTrace(); }
         return (n[]) items.toArray(new n[items.size()]);
+    }
+
+    /**
+     * The Menu button at the bottom: gui.a.b.a().a(this, b), where b is our popup menu.
+     * By reflection because source code can't name gui.a.b: gui.a is also an interface.
+     */
+    Object menuButton() throws Exception {
+        String base = "com.amazon.ebook.framework.";
+        Class maker = Class.forName(base.concat("gui.a.b"));
+        Class[] types = { Class.forName(base.concat("a")), Class.forName(base.concat("gui.k")) };
+        Object it = maker.getMethod("a", new Class[0]).invoke(null, new Object[0]);
+        return maker.getMethod("a", types).invoke(it, new Object[] { this, b });
     }
 
     public void a(com.amazon.ebook.framework.gui.q screen, Graphics g) {
@@ -156,6 +175,7 @@ public class Launcher extends com.amazon.ebook.framework.d
         synchronized (this) {
             if (running || i >= apps.length) return;
             running = true;
+            first = i;
         }
         status = "Starting ".concat(apps[i]).concat("...");
         redraw();

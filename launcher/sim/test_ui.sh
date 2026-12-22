@@ -13,17 +13,20 @@ EB=opt/amazon/ebook; rm -rf "$W/root/opt"; cp -a "$L/../extracted/fw/opt" "$W/ro
 rm -rf "$W/bad"; mkdir "$W/bad"; cp -a "$W/root/opt" "$W/bad/"; echo junk > "$W/bad/$EB/booklet/K1Launcher.jar"
 rm -rf "$W/first"; mkdir "$W/first"; cp -a "$W/root/opt" "$W/first/"; mv "$W/first/$EB/booklet/K1Launcher.jar" "$W/first/$EB/booklet/A.jar"    # loads before Home
 OPEN=61451,w400,34,34,34,34,34,34,61451,w900
-bash "$L/sim/ui.sh" "$W" wheel "61451,w400,menu.png,34,34,34,34,34,34,61451,w900,list.png,34,34,61451,w1000,starting.png,w8000,back.png" &
+bash "$L/sim/ui.sh" "$W" wheel "61451,w400,menu.png,34,34,34,34,34,34,61451,w900,list.png,34,34,61451,w1000,starting.png,w8000,back.png,34,61451,w900,after.png" &
 (sleep 1; NOEXEC=1 bash "$L/sim/ui.sh" "$W" noexec "$OPEN,49/49,w1500,noexec.png") &
 (sleep 1; ROOT=bad bash "$L/sim/ui.sh" "$W" bad "61451,w400,bad.png") & wait
 bash "$L/sim/ui.sh" "$W" key "$OPEN,49/49,w7000,error.png,49/49,w100" &
 (sleep 1; bash "$L/sim/ui.sh" "$W" stock "61451,w400,34,34,34,34,34,61451,w900,experimental.png") &
+(sleep 1; bash "$L/sim/ui.sh" "$W" exit "$OPEN,34,34,34,61451,w900,popup.png,34,61451,w1500,exit.png") &
 (sleep 1; ROOT=first bash "$L/sim/ui.sh" "$W" first "$OPEN,first.png") & wait
 F=0; LOGGED=$(cat "$H/launcher.log"); ok() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; F=1; fi; }; cd "$W/run"
 ok "launcher opens from the Home menu" "grep -q 'Switched to Booklet: Homebrew' wheel.log"
 ok "Experimental still opens" "grep -q 'Switched to Booklet: Experiments' stock.log && ! grep -q 'Booklet: Homebrew' stock.log"
 ok "works when loaded before Home" "grep -q 'Switched to Booklet: Homebrew' first.log"
 ok "no errors from the launcher" "! grep -hE 'k1\.launcher|HomeMenu|NoSuchMessage|no menu entry' wheel.log key.log stock.log first.log"
+ok "wheel reaches the Menu button, and Home from there" "[ \"\$(grep -o 'Booklet: .*' exit.log | tr '\n' ' ')\" = 'Booklet: Home Booklet: Homebrew Booklet: Home ' ]"
+ok "wheel stays on the last program afterwards" "python3 -c \"import sys;from PIL import Image as I;a,b=[I.open(f).crop((300,580,580,760)).tobytes() for f in ('after.png','popup.png')];sys.exit(a!=b)\""
 ok "startup log is written" '[ "$LOGGED" = "menu entry added" ]'
 ok "wheel starts a program while the interface is stopped" "grep -q '^good /mnt/us/homebrew/Two Words T (stopped)' $H/ran"
 ok "number key starts a program that fails" "grep -q '^broken' $H/ran"
