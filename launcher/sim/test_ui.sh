@@ -1,0 +1,29 @@
+#!/bin/bash
+# test_ui.sh WORKDIR - open the launcher from the Kindle's own Home menu and start programs from it.
+# Everything but the Java VM, drivers and screen is Amazon's real code. About 30 s after setup.
+set -u
+W=$1; L="$(cd "$(dirname "$0")/.." && pwd)"; mkdir -p "$W"; W=$(cd "$W" && pwd)
+[ -d "$W/drv" ] || bash "$L/sim/setup_ui.sh" "$W" || exit 1
+rm -rf "$W/mnt/us/homebrew" "$W"/run/*; H=$W/mnt/us/homebrew; mkdir -p "$H"/{Broken,Good,"Two Words",empty,"bad;name"}; cp "$L/kindle/homebrew/launch.sh" "$H/"
+printf '#!/bin/sh\nqemu-arm -cpu pxa255 -L %s %s "$@" >> %s/run/k1screen.log 2>&1\n' "$W/simroot" "$L/out/k1screen.sim" "$W" > "$H/k1screen"; chmod +x "$H/k1screen"
+head -c 120000 /dev/zero > "$W/simroot/dev/fb/0"; : > "$W/simroot/dev/misc/keyboard"
+echo 'echo "good $(pwd) $(for p in $(pidof java); do sed -n "s/^State:.//p" /proc/$p/status; done)" >> /mnt/us/homebrew/ran; sleep 1' | tee "$H/Good/start.sh" > "$H/Two Words/start.sh"
+echo 'echo broken >> /mnt/us/homebrew/ran; exit 3' > "$H/Broken/start.sh"; echo 'echo injected >> /mnt/us/homebrew/ran' > "$H/bad;name/start.sh"
+EB=opt/amazon/ebook; B=$EB/prefs/com.amazon.ebook.booklet.home/com.amazon.ebook.booklet.home.prefs.default
+cp "$L/../extracted/fw/$B" "$W/root/$B"; sed -i 's/^\(gui.app.menu.label.amazon_experimental.en\) = .*/\1 = Homebrew/' "$W/root/$B"
+rm -f "$W/root/$EB/booklet/Experimental.jar"; cp "$L/kindle/K1Launcher.jar" "$W/root/$EB/booklet/"
+rm -rf "$W/bad"; mkdir "$W/bad"; cp -a "$W/root/opt" "$W/bad/"; echo junk > "$W/bad/$EB/booklet/K1Launcher.jar"
+OPEN=61451,w400,34,34,34,34,34,61451,w900
+bash "$L/sim/ui.sh" "$W" wheel "61451,w400,menu.png,34,34,34,34,34,61451,w900,list.png,34,34,61451,w1000,starting.png,w8000,back.png" &
+(sleep 1; NOEXEC=1 bash "$L/sim/ui.sh" "$W" noexec "$OPEN,49/49,w1500,noexec.png") &
+(sleep 1; ROOT=bad bash "$L/sim/ui.sh" "$W" bad "$OPEN,bad.png") & wait
+bash "$L/sim/ui.sh" "$W" key "$OPEN,49/49,w7000,error.png,49/49,w100"
+F=0; ok() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; F=1; fi; }; cd "$W/run"
+ok "launcher opens from the Home menu" "grep -q 'Switched to Booklet: Experiments' wheel.log"
+ok "wheel starts a program while the interface is stopped" "grep -q '^good /mnt/us/homebrew/Two Words T (stopped)' $H/ran"
+ok "number key starts a program that fails" "grep -q '^broken' $H/ran"
+ok "nothing else ran" "[ \$(sort -u $H/ran | wc -l) = 2 ] && ! grep -q injected $H/ran"
+ok "list is redrawn identically afterwards" "cmp -s <(tail -c +1 list.png) back.png || python3 -c \"import sys;from PIL import Image as I;a,b=[I.open(f).crop((0,0,580,760)).tobytes() for f in ('list.png','back.png')];sys.exit(a!=b)\""
+ok "failures are shown" "! cmp -s list.png error.png && ! cmp -s error.png noexec.png"
+ok "a corrupt launcher does not stop the interface" "grep -q 'failed to load: K1Launcher.jar' bad.log && grep -q 'Switched to Booklet: Home' bad.log"
+echo "screenshots: $W/run"; [ $F = 0 ] && echo "ALL PASS"; exit $F

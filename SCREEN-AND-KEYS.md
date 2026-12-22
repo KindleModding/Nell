@@ -45,6 +45,8 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
 - About 38 MB of memory is free with the stock interface loaded. There is no swap.
 - The shell is BusyBox 1.01: no `grep -E`.
 
+- To start programs from the Kindle's own menu instead of the console, see `launcher/README.md`.
+
 ## Library traps
 - Our uClibc uses time64 calls the 2.6.10 kernel lacks: `gettimeofday()` (403) and `sleep()`
   (407); `rename()` (382) is also too new. Use raw calls with `long[2]`:

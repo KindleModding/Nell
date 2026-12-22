@@ -33,3 +33,6 @@ __pycache__/
 # Recreated by doom/get-src.sh; the WAD itself is in doom/kindle/
 /doom/src/
 /doom/wad/
+
+# Launcher build output and UI emulation
+/launcher/out/
