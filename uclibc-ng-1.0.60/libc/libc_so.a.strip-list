@@ -1,0 +1,1 @@
+./libc/misc/elf/dl-iterate-phdr.oS ./libc/misc/internals/__uClibc_main.oS ./libc/stdlib/system.oS

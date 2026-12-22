@@ -1,0 +1,35 @@
+# Amazon firmware and libraries: not ours to redistribute
+/Update_kindle_1.2.bin
+/extracted/
+/device-libs/
+
+# Build output (doom/kindle/ is kept: the exact files known to work on the device)
+/doom/out/
+*.o
+*.os
+*.oS
+*.a
+*.so
+*.so.*
+*.dep
+__pycache__/
+/bin/helloworld
+/bin/oabihello
+/bin/tc_float
+/bin/tc_test
+/fb/fbhello
+/fb/fbhello.old
+/fb/fbprobe
+/fb/fbbench
+/fb/fbsmall
+/fb/keytest
+/fb/room
+
+# The C library as built: needed by every program here, slow to rebuild
+!/uclibc-install/**/*.a
+!/uclibc-install/**/*.o
+!/toolchain/gcc-softfloat/libgcc_softfloat_oabi.a
+
+# Recreated by doom/get-src.sh; the WAD itself is in doom/kindle/
+/doom/src/
+/doom/wad/

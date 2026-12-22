@@ -1,0 +1,147 @@
+diff --git a/doomgeneric/d_main.c b/doomgeneric/d_main.c
+index 9012e5f..0b18378 100644
+--- a/doomgeneric/d_main.c
++++ b/doomgeneric/d_main.c
+@@ -166,6 +166,11 @@ extern  boolean setsizeneeded;
+ extern  int             showMessages;
+ void R_ExecuteSetViewSize (void);
+ 
++#ifdef KINDLE1
++void DG_BeforeMenu (void);
++void DG_AfterMenu (void);
++#endif
++
+ void D_Display (void)
+ {
+     static  boolean		viewactivestate = false;
+@@ -199,7 +204,9 @@ void D_Display (void)
+     if (gamestate != wipegamestate)
+ 		{
+ 		wipe = true;
++#ifndef NO_WIPE
+ 		wipe_StartScreen(0, 0, SCREENWIDTH, SCREENHEIGHT);
++#endif
+     }
+     else
+     	wipe = false;
+@@ -294,14 +301,26 @@ void D_Display (void)
+ 
+ 
+     // menus go directly to the screen
++#ifdef KINDLE1
++    // Red text on a dark scene is unreadable in black and white.
++    if (menuactive)
++	DG_BeforeMenu ();
++#endif
+     M_Drawer ();          // menu is drawn even on top of everything
+     NetUpdate ();         // send out any new accumulation
+ 
+ 
+     // normal update
++#ifdef NO_WIPE
++    // The melt effect needs dozens of frames; far too slow for e-ink.
++    wipe = false;
++#endif
+     if (!wipe)
+     {
+ 	I_FinishUpdate ();              // page flip or blit buffer
++#ifdef KINDLE1
++	DG_AfterMenu ();
++#endif
+ 	return;
+     }
+     
+diff --git a/doomgeneric/m_menu.c b/doomgeneric/m_menu.c
+index 6df9655..5eb920b 100644
+--- a/doomgeneric/m_menu.c
++++ b/doomgeneric/m_menu.c
+@@ -2065,7 +2065,9 @@ void M_Ticker (void)
+ {
+     if (--skullAnimCounter <= 0)
+     {
++#ifndef KINDLE1	// each blink would cost a screen update
+ 	whichSkull ^= 1;
++#endif
+ 	skullAnimCounter = 8;
+     }
+ }
+diff --git a/doomgeneric/r_main.c b/doomgeneric/r_main.c
+index 22278fe..cb6f0be 100644
+--- a/doomgeneric/r_main.c
++++ b/doomgeneric/r_main.c
+@@ -874,6 +874,9 @@ void R_RenderPlayerView (player_t* player)
+     NetUpdate ();
+ 
+     // The head node is the last node output.
++#ifdef KINDLE1
++    { void DG_SceneBegin (void); DG_SceneBegin (); }
++#endif
+     R_RenderBSPNode (numnodes-1);
+     
+     // Check for new console commands.
+@@ -884,6 +887,9 @@ void R_RenderPlayerView (player_t* player)
+     // Check for new console commands.
+     NetUpdate ();
+     
++#ifdef KINDLE1
++    { void DG_SceneDrawn (void); DG_SceneDrawn (); }
++#endif
+     R_DrawMasked ();
+ 
+     // Check for new console commands.
+diff --git a/doomgeneric/r_plane.c b/doomgeneric/r_plane.c
+index ea1611c..b9a4fb0 100644
+--- a/doomgeneric/r_plane.c
++++ b/doomgeneric/r_plane.c
+@@ -384,6 +384,12 @@ void R_DrawPlanes (void)
+     {
+ 	if (pl->minx > pl->maxx)
+ 	    continue;
++#ifdef KINDLE1
++	{
++	    void DG_ScenePlane (int, int, int, const byte *, const byte *);
++	    DG_ScenePlane (pl->picnum, pl->minx, pl->maxx, pl->top, pl->bottom);
++	}
++#endif
+ 
+ 	
+ 	// sky flat
+diff --git a/doomgeneric/v_video.c b/doomgeneric/v_video.c
+index 6db28aa..f6307f1 100644
+--- a/doomgeneric/v_video.c
++++ b/doomgeneric/v_video.c
+@@ -865,7 +865,7 @@ void V_DrawMouseSpeedBox(int speed)
+     // If the mouse is turned off or acceleration is turned off, don't
+     // draw the box at all.
+ 
+-    if (!usemouse || fabs(mouse_acceleration - 1) < 0.01)
++    if (!usemouse || (mouse_acceleration > 0.99 && mouse_acceleration < 1.01))
+     {
+         return;
+     }
+diff --git a/doomgeneric/z_zone.c b/doomgeneric/z_zone.c
+index 16da22b..b206a4b 100644
+--- a/doomgeneric/z_zone.c
++++ b/doomgeneric/z_zone.c
+@@ -194,6 +194,11 @@ Z_Malloc
+     memblock_t*	base;
+     void *result;
+ 
++#ifdef ZONE_PAD
++    // Tests only: Doom reads a little past the end of some textures. Zeroed
++    // padding makes what it finds there the same in every build.
++    size += 256;
++#endif
+     size = (size + MEM_ALIGN - 1) & ~(MEM_ALIGN - 1);
+     
+     // scan through the block list,
+@@ -286,6 +291,9 @@ Z_Malloc
+ 	
+     base->id = ZONEID;
+     
++#ifdef ZONE_PAD
++    memset(result, 0, base->size - sizeof(memblock_t));
++#endif
+     return result;
+ }
+ 

@@ -1,0 +1,17 @@
+Maintainer: Waldemar Brodkorb <wbx@uclibc-ng.org>
+Co-Maintainer: Ramin Moussavi <lordrasmus@gmail.com>
+
+Architecture specific maintainers, Acked-By needed for any architecture
+specific changes only for non-Maintainers:
+
+ARC:
+Alexey Brodkin <Alexey.Brodkin@synopsys.com>
+
+MIPS:
+Matthew Fortune <Matthew.Fortune@imgtec.com>
+
+OpenRisc:
+Stafford Horne <shorne@gmail.com>
+
+Xtensa:
+Max Filippov <jcmvbkbc@gmail.com>
