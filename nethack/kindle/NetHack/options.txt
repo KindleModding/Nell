@@ -1,0 +1,8 @@
+# NetHack options. In the game, O shows all of them; this file sets how each new game starts.
+OPTIONS=!autopickup,pickup_types:$,pushweapon,showexp,toptenwin,runmode:teleport
+OPTIONS=!color,!legacy,!splash_screen,!tombstone,boulder:0,menustyle:full
+OPTIONS=!cmdassist,!sparkle,!timed_delay
+# To skip questions at the start, remove the # and change these:
+#OPTIONS=name:Ada,role:Valkyrie,race:human,gender:female,align:neutral
+# To move with the number keys instead of letters:
+#OPTIONS=number_pad:1

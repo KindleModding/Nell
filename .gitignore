@@ -40,3 +40,5 @@ __pycache__/
 # Frotz: unpacked by frotz/build.sh from upstream/ plus the patch
 /frotz/src/
 /frotz/out/
+/nethack/src/
+/nethack/out/

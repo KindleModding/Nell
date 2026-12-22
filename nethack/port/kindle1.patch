@@ -1,0 +1,163 @@
+diff -ruN a/include/config.h b/include/config.h
+--- a/include/config.h	2023-02-15 13:52:57.000000000 -0800
++++ b/include/config.h	2026-12-22 14:14:47.822118772 -0800
+@@ -261,7 +261,8 @@
+  *
+  */
+ 
+-#if defined(UNIX) && !defined(ZLIB_COMP) && !defined(COMPRESS)
++#if defined(UNIX) && !defined(ZLIB_COMP) && !defined(COMPRESS) \
++    && !defined(K1_GRAPHICS)
+ /* path and file name extension for compression program */
+ #define COMPRESS "/usr/bin/compress" /* Lempel-Ziv compression */
+ #define COMPRESS_EXTENSION ".Z"      /* compress's extension */
+diff -ruN a/include/global.h b/include/global.h
+--- a/include/global.h	2023-02-15 13:52:57.000000000 -0800
++++ b/include/global.h	2026-12-22 14:14:47.822621380 -0800
+@@ -204,9 +204,13 @@
+ /* Check again in case something more specific has been defined above. */
+ #ifndef PORT_ID
+ #ifdef UNIX
++#ifdef K1_GRAPHICS
++#define PORT_ID "Kindle"
++#else
+ #define PORT_ID "Unix"
+ #endif
+ #endif
++#endif
+ #ifdef VMS
+ #define PORT_ID "VMS"
+ #endif
+diff -ruN a/include/unixconf.h b/include/unixconf.h
+--- a/include/unixconf.h	2023-02-15 13:52:57.000000000 -0800
++++ b/include/unixconf.h	2026-12-22 14:14:47.824274916 -0800
+@@ -294,6 +294,9 @@
+ #if defined(BSD_JOB_CONTROL) || defined(POSIX_JOB_CONTROL) || defined(AUX)
+ #define SUSPEND /* let ^Z suspend the game */
+ #endif
++#ifdef K1_GRAPHICS
++#undef SUSPEND
++#endif
+ 
+ /*
+  * Define SAFERHANGUP to delay hangup processing until the main command
+diff -ruN a/src/do_name.c b/src/do_name.c
+--- a/src/do_name.c	2023-02-15 13:52:57.000000000 -0800
++++ b/src/do_name.c	2026-12-22 14:14:47.825976074 -0800
+@@ -701,7 +701,16 @@
+             auto_describe(cx, cy);
+         }
+ 
++#ifdef K1_GRAPHICS
++        {
++            extern int k1_getpos;
++            k1_getpos = 1;
++            c = nh_poskey(&tx, &ty, &sidx);
++            k1_getpos = 0;
++        }
++#else
+         c = nh_poskey(&tx, &ty, &sidx);
++#endif
+ 
+         if (hilite_state) {
+             (*getpos_hilitefunc)(2);
+diff -ruN a/src/files.c b/src/files.c
+--- a/src/files.c	2023-02-15 13:52:57.000000000 -0800
++++ b/src/files.c	2026-12-22 14:14:47.826667701 -0800
+@@ -1719,6 +1719,9 @@
+     const char *lockname;
+ #endif
+ 
++#ifdef K1_GRAPHICS
++    return TRUE;
++#endif
+     nesting++;
+     if (nesting > 1) {
+         impossible("TRIED TO NEST LOCKS");
+@@ -1879,6 +1882,9 @@
+     const char *lockname;
+ #endif
+ 
++#ifdef K1_GRAPHICS
++    return;
++#endif
+     if (nesting == 1) {
+ #ifdef USE_FCNTL
+         sflock.l_type = F_UNLCK;
+diff -ruN a/src/rip.c b/src/rip.c
+--- a/src/rip.c	2023-02-15 13:52:57.000000000 -0800
++++ b/src/rip.c	2026-12-22 14:14:47.830366746 -0800
+@@ -5,7 +5,7 @@
+ 
+ #include "hack.h"
+ 
+-#if defined(TTY_GRAPHICS) || defined(X11_GRAPHICS) || defined(GEM_GRAPHICS) \
++#if defined(K1_GRAPHICS) || defined(TTY_GRAPHICS) || defined(X11_GRAPHICS) || defined(GEM_GRAPHICS) \
+     || defined(MSWIN_GRAPHICS) || defined(DUMPLOG) || defined(CURSES_GRAPHICS)
+ #define TEXT_TOMBSTONE
+ #endif
+diff -ruN a/src/rnd.c b/src/rnd.c
+--- a/src/rnd.c	2023-02-15 13:52:57.000000000 -0800
++++ b/src/rnd.c	2026-12-22 14:14:47.828878509 -0800
+@@ -41,19 +41,23 @@
+ unsigned long seed;
+ int FDECL((*fn), (int));
+ {
++#ifdef K1_GRAPHICS
++    unsigned char new_rng_state[4];
++#else
+     unsigned char new_rng_state[sizeof seed];
++#endif
+     unsigned i;
+     int rngindx = whichrng(fn);
+ 
+     if (rngindx < 0)
+         panic("Bad rng function passed to init_isaac64().");
+ 
+-    for (i = 0; i < sizeof seed; i++) {
++    for (i = 0; i < sizeof new_rng_state; i++) {
+         new_rng_state[i] = (unsigned char) (seed & 0xFF);
+         seed >>= 8;
+     }
+     isaac64_init(&rnglist[rngindx].rng_state, new_rng_state,
+-                 (int) sizeof seed);
++                 (int) sizeof new_rng_state);
+ }
+ 
+ static int
+diff -ruN a/src/windows.c b/src/windows.c
+--- a/src/windows.c	2023-02-15 13:52:57.000000000 -0800
++++ b/src/windows.c	2026-12-22 14:14:47.830105558 -0800
+@@ -6,6 +6,9 @@
+ #ifdef TTY_GRAPHICS
+ #include "wintty.h"
+ #endif
++#ifdef K1_GRAPHICS
++extern struct window_procs k1_procs;
++#endif
+ #ifdef CURSES_GRAPHICS
+ extern struct window_procs curses_procs;
+ #endif
+@@ -95,6 +98,9 @@
+ #ifdef TTY_GRAPHICS
+     { &tty_procs, win_tty_init CHAINR(0) },
+ #endif
++#ifdef K1_GRAPHICS
++    { &k1_procs, 0 CHAINR(0) },
++#endif
+ #ifdef CURSES_GRAPHICS
+     { &curses_procs, 0 },
+ #endif
+diff -ruN a/util/makedefs.c b/util/makedefs.c
+--- a/util/makedefs.c	2023-02-15 13:52:57.000000000 -0800
++++ b/util/makedefs.c	2026-12-22 14:14:47.847645239 -0800
+@@ -1747,6 +1747,9 @@
+ #endif
+     },
+ #endif
++#ifdef K1_GRAPHICS
++    { "k1", "Kindle 1" },
++#endif
+ #ifdef CURSES_GRAPHICS
+     { "curses", "terminal-based graphics" },
+ #endif
