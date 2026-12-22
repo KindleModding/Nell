@@ -45,7 +45,9 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
 
 ## Text
 - `k1text.c` draws DejaVu Serif and Sans Mono (3 sizes, bold, italic), black and white only.
-  `genfont.py` makes `fonts.c`. `frotz/port/kindle.c` shows how to use it with few screen updates.
+  `genfont.py` makes `fonts.c`. `frotz/port/kindle.c` shows how to use it with few screen updates;
+  `nethack/port/wink1.c` adds menus, message area and map. Both were good on the device: let text fill
+  downwards instead of scrolling, mark a choice with a small arrow, refresh fully around menus.
 
 ## Running programs
 - `sh run.sh PROG` pauses `cvm` with SIGSTOP and always resumes it. If it is ever left
@@ -66,6 +68,12 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
   `syscall(__NR_gettimeofday, tv, 0)`, `syscall(__NR_nanosleep, ts, 0)`,
   `syscall(__NR_rename, a, b)`. qemu hides this; the build scripts reject calls above 285.
 - `opendir()` and `fstat()` need `statx` (397), too new. Use `fb/k1dir.c` to list a folder.
+- `time()`, `localtime()` and `mktime()` end in the same too-new clock call. For big programs, replace
+  such functions at link time: `-Wl,--gc-sections,--wrap=time,...` with `__wrap_time()` and so on
+  (`nethack/port/k1main.c`). `--gc-sections` drops library parts that are then unused.
+- Programs whose data files are raw C structures (NetHack's levels) need their data tools built for ARM
+  too, run under qemu: this ABI pads structures differently.
+- `/mnt/us` is FAT: no hard links, and names ignore case.
 - There is no libm, and integer division is slow.
 
 ## Testing without the device
