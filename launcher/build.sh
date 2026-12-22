@@ -4,10 +4,13 @@
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(dirname "$HERE")"
 EB="$ROOT/extracted/fw/opt/amazon/ebook"; OUT="$HERE/out"
-CP="$(ls "$EB"/lib/*.jar | tr '\n' ':')"
+CP="$(ls "$EB"/lib/*.jar "$EB"/booklet/Home.jar | tr '\n' ':')"
 rm -rf "$OUT"; mkdir -p "$OUT/classes"
 javac --release 8 -nowarn -Xlint:-options -Xlint:-unchecked -cp "$CP" -d "$OUT/classes" "$HERE"/src/*.java
 python3 -I "$HERE/java14.py" "$OUT/classes" "$EB"          # mark as Java 1.4 and check library calls
+# run Java's own checker for old class files over ours; sim/ui.sh has it off for Amazon's sake
+javac -d "$OUT" "$HERE/Verify.java"
+java -cp "$OUT:$OUT/classes:$CP" Verify $(cd "$OUT/classes" && find . -name '*.class' | sed 's#^\./##;s#\.class$##;s#/#.#g')
 printf 'Manifest-Version: 1.0\nMain-Class: org.k1.launcher.Launcher\n' > "$OUT/manifest"
 jar cfm "$HERE/kindle/K1Launcher.jar" "$OUT/manifest" -C "$OUT/classes" .
 

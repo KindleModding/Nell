@@ -1,15 +1,16 @@
 # Homebrew launcher for the Kindle 1
 
 Starts native programs from the Kindle's own interface: Home > Menu > **Homebrew**.
-Status 2026-12-22: **works on the device** (user report) and in emulation.
-Built for firmware 1.2 (016-KU3-029987) only.
+Built for firmware 1.2 (016-KU3-029987) only. Status 2026-12-22:
+works on the device, with its own menu entry; Experimental stays.
 
 ## How it works
 1. The interface is Java. Every `*.jar` in `/opt/amazon/ebook/booklet` (writable) is loaded
    at startup. Nothing is signed and there is no security manager.
-2. `K1Launcher.jar` is such a "booklet". Home's menu is fixed in code, so it takes over an
-   existing entry: "Experimental" sends message 9, and the launcher answers it. The label comes
-   from a preferences file. (Lost: the Experimental page, i.e. links to the web browser and MP3s.)
+2. `K1Launcher.jar` is such a "booklet". Home's menu is fixed in code, so once Home has started
+   the launcher swaps Home's menu object (`home.w`, in the private field `home.fb.m`) for its own
+   subclass, `HomeMenu`, which adds one entry. No file of Amazon's is changed. If the swap
+   fails, the stock menu stays, without the entry.
 3. The launcher lists folders in `/mnt/us/homebrew` that contain a `start.sh`.
 4. To run one it sends `exec sh .../launch.sh 'NAME'` to Amazon's `execserver` (TCP port 10699,
    runs commands with `system()`, replies with the exit code).
@@ -23,8 +24,9 @@ space, `.`, `-`, `_`. The first 10 are shown. Output goes to `homebrew/last-run.
 ## Put it on the Kindle
 Copy `kindle/homebrew` to the drive as `homebrew`, and `kindle/setup.sh` and `kindle/K1Launcher.jar`
 into a folder `launcher`. Eject. On the serial console: `sh /mnt/us/launcher/setup.sh check`, then
-`try` (until the next reboot) or `install` (permanent, after a reboot). `uninstall` puts the stock
-files back from `/opt/amazon/ebook/homebrew-backup`.
+`try` (until the next reboot) or `install` (permanent, after a reboot). `uninstall` removes it.
+`install` and `uninstall` also undo the first version, which kept its backup in
+`/opt/amazon/ebook/homebrew-backup`.
 
 `check` compares md5s, because the class names are obfuscated and may differ in other versions.
 A factory reset should also restore `/opt` (from `/usr/default/opt.tar.gz`, per igorsk's blog).
@@ -33,6 +35,7 @@ A factory reset should also restore `/opt` (from `/usr/default/opt.tar.gz`, per 
 | | |
 |---|---|
 | `src/Launcher.java` | the booklet |
+| `src/HomeMenu.java` | the entry in Home's menu |
 | `k1screen.c` | saves and restores the screen, empties the keyboard queue |
 | `build.sh`, `java14.py` | build into `kindle/`; relabel classes as Java 1.4 and check library calls |
 | `kindle/` | what goes on the device |
@@ -40,7 +43,9 @@ A factory reset should also restore `/opt` (from `/usr/default/opt.tar.gz`, per 
 | `sim/test_ui.sh WORKDIR` | end-to-end test of the launcher, ~45 s |
 | `sim/test_setup.sh WORKDIR` | `setup.sh` inside the Kindle's root filesystem, ~4 s |
 
-Java for the device must avoid anything after 1.4, including `+` on strings (`StringBuilder`).
+Java for the device must avoid anything after 1.4, including `+` on strings (`StringBuilder`) and
+`x.class` (this broke it on the device once). `build.sh` runs Java's verifier (`Verify.java`) to catch that.
+`homebrew/launcher.log` on the drive says how the last startup went.
 
 ## Booklet API (com.amazon.ebook.framework, firmware 1.2)
 Names are obfuscated; meanings were found by running it.
@@ -53,12 +58,17 @@ Names are obfuscated; meanings were found by running it.
   `event.b` (messages), `event.a` (keys) or `gui.d` (selectable items).
 - `event.b`: `D()` returns the message numbers it answers. 9 Experimental, 50 Minesweeper
   (Alt+Shift+M), 2 Content Manager, 17 Picture Viewer.
+- To open a booklet: `events.a(sender, events.a(number, null, true))`; it goes to the booklet whose
+  `D()` has that number (any int works; ours is 1069). With `false` it is not opened. The other
+  `events.a(int, Object)` is for system events and throws on unknown numbers.
+- `gui.kc(label, true, gui.b)` a menu entry; `gui.b.a(kc)` is called on click and must close the menu
+  itself: `kc.D.b().a(kc.D)`. `home.w.b()` returns Home's entries, anew each time the menu opens.
+- Home itself (`home.fb`) can be reached from the static `home.q.E`, then field `o`.
 - `framework.b.a().B().repaint()` redraws the screen.
 - Key codes: wheel up 33, down 34, click 0xF00B; Symbol 0xF003, Search 0xF004, text size 0xF007.
 - `config/framework-menu.conf` looks like a menu definition but Home ignores it.
 
 ## Not verified
-The user reported "tested on hardware, works great" without details, so these stay open:
 - Whether `install` / `uninstall` (not just `try`) were used on the device.
 - Sleep: the interface can't put the Kindle to sleep while a program runs.
 
@@ -67,8 +77,6 @@ Read from the stock files, not tested. Settings > Menu > "Update Your Kindle" ta
 `Update_*.bin` from the drive. The framework checks magic, device code and version range, then
 `/usr/sbin/otaup` checks MD5s only (no signature) and runs the package's scripts as root while
 `/opt` is writable. `kindletool create ota -d k1` makes that format. A small package could do what
-`setup.sh install` does, without flashing any partition. `opt/amazon/ebook/booklet/Home.jar` (Home's
-menu) is also on `/opt`, so a real extra menu entry needs no new image: patch Home.jar, or (guess from the class
-signatures) have the launcher replace Home's menu object, class `home.w`, whose `ArrayList b()`
-probably builds the entries.
+`setup.sh install` does, without flashing any partition. Open: whether a Kindle already on 1.2
+accepts the version range.
 A factory reset rebuilds `/opt` from the read-only root.

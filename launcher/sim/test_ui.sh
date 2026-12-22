@@ -9,17 +9,22 @@ printf '#!/bin/sh\nqemu-arm -cpu pxa255 -L %s %s "$@" >> %s/run/k1screen.log 2>&
 head -c 120000 /dev/zero > "$W/simroot/dev/fb/0"; : > "$W/simroot/dev/misc/keyboard"
 echo 'echo "good $(pwd) $(for p in $(pidof java); do sed -n "s/^State:.//p" /proc/$p/status; done)" >> /mnt/us/homebrew/ran; sleep 1' | tee "$H/Good/start.sh" > "$H/Two Words/start.sh"
 echo 'echo broken >> /mnt/us/homebrew/ran; exit 3' > "$H/Broken/start.sh"; echo 'echo injected >> /mnt/us/homebrew/ran' > "$H/bad;name/start.sh"
-EB=opt/amazon/ebook; B=$EB/prefs/com.amazon.ebook.booklet.home/com.amazon.ebook.booklet.home.prefs.default
-cp "$L/../extracted/fw/$B" "$W/root/$B"; sed -i 's/^\(gui.app.menu.label.amazon_experimental.en\) = .*/\1 = Homebrew/' "$W/root/$B"
-rm -f "$W/root/$EB/booklet/Experimental.jar"; cp "$L/kindle/K1Launcher.jar" "$W/root/$EB/booklet/"
+EB=opt/amazon/ebook; rm -rf "$W/root/opt"; cp -a "$L/../extracted/fw/opt" "$W/root/opt"; cp "$L/kindle/K1Launcher.jar" "$W/root/$EB/booklet/"
 rm -rf "$W/bad"; mkdir "$W/bad"; cp -a "$W/root/opt" "$W/bad/"; echo junk > "$W/bad/$EB/booklet/K1Launcher.jar"
-OPEN=61451,w400,34,34,34,34,34,61451,w900
-bash "$L/sim/ui.sh" "$W" wheel "61451,w400,menu.png,34,34,34,34,34,61451,w900,list.png,34,34,61451,w1000,starting.png,w8000,back.png" &
+rm -rf "$W/first"; mkdir "$W/first"; cp -a "$W/root/opt" "$W/first/"; mv "$W/first/$EB/booklet/K1Launcher.jar" "$W/first/$EB/booklet/A.jar"    # loads before Home
+OPEN=61451,w400,34,34,34,34,34,34,61451,w900
+bash "$L/sim/ui.sh" "$W" wheel "61451,w400,menu.png,34,34,34,34,34,34,61451,w900,list.png,34,34,61451,w1000,starting.png,w8000,back.png" &
 (sleep 1; NOEXEC=1 bash "$L/sim/ui.sh" "$W" noexec "$OPEN,49/49,w1500,noexec.png") &
-(sleep 1; ROOT=bad bash "$L/sim/ui.sh" "$W" bad "$OPEN,bad.png") & wait
-bash "$L/sim/ui.sh" "$W" key "$OPEN,49/49,w7000,error.png,49/49,w100"
-F=0; ok() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; F=1; fi; }; cd "$W/run"
-ok "launcher opens from the Home menu" "grep -q 'Switched to Booklet: Experiments' wheel.log"
+(sleep 1; ROOT=bad bash "$L/sim/ui.sh" "$W" bad "61451,w400,bad.png") & wait
+bash "$L/sim/ui.sh" "$W" key "$OPEN,49/49,w7000,error.png,49/49,w100" &
+(sleep 1; bash "$L/sim/ui.sh" "$W" stock "61451,w400,34,34,34,34,34,61451,w900,experimental.png") &
+(sleep 1; ROOT=first bash "$L/sim/ui.sh" "$W" first "$OPEN,first.png") & wait
+F=0; LOGGED=$(cat "$H/launcher.log"); ok() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; F=1; fi; }; cd "$W/run"
+ok "launcher opens from the Home menu" "grep -q 'Switched to Booklet: Homebrew' wheel.log"
+ok "Experimental still opens" "grep -q 'Switched to Booklet: Experiments' stock.log && ! grep -q 'Booklet: Homebrew' stock.log"
+ok "works when loaded before Home" "grep -q 'Switched to Booklet: Homebrew' first.log"
+ok "no errors from the launcher" "! grep -hE 'k1\.launcher|HomeMenu|NoSuchMessage|no menu entry' wheel.log key.log stock.log first.log"
+ok "startup log is written" '[ "$LOGGED" = "menu entry added" ]'
 ok "wheel starts a program while the interface is stopped" "grep -q '^good /mnt/us/homebrew/Two Words T (stopped)' $H/ran"
 ok "number key starts a program that fails" "grep -q '^broken' $H/ran"
 ok "nothing else ran" "[ \$(sort -u $H/ran | wc -l) = 2 ] && ! grep -q injected $H/ran"

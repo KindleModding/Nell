@@ -5,7 +5,9 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.event.KeyEvent;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.PrintStream;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,7 +29,7 @@ public class Launcher extends com.amazon.ebook.framework.d
 
     static final String DIR = "/mnt/us/homebrew";
     static final int EXEC_PORT = 10699;
-    static final int OPEN_EXPERIMENTAL = 9;     // sent by Home's "Experimental" entry
+    static final int OPEN = 1069;               // our own message number; Amazon's go up to 80
     static final int MAX = 10, TOP = 90, ROW = 60;
 
     String[] apps = new String[0];
@@ -36,8 +38,7 @@ public class Launcher extends com.amazon.ebook.framework.d
 
     public Launcher() { super(); }
 
-    /** Must be this name: it takes the place of Experimental.jar. */
-    public String getName() { return "Experiments"; }
+    public String getName() { return "Homebrew"; }
 
     /** Init, once at startup. Never let an error out into the framework. */
     public void C() {
@@ -48,7 +49,41 @@ public class Launcher extends com.amazon.ebook.framework.d
             events.a(me, (com.amazon.ebook.framework.gui.event.b) this);
             events.a(me, (com.amazon.ebook.framework.gui.event.a) this);
             events.a(me, (com.amazon.ebook.framework.gui.d) this);
-        } catch (Throwable t) { t.printStackTrace(); }
+            log("launcher loaded, waiting for Home", null);
+            Thread t = new Thread(new AddEntry());
+            t.setDaemon(true);
+            t.start();
+        } catch (Throwable t) { log("could not start", t); }
+    }
+
+    /** Writes what happened at startup where it can be read over USB. */
+    static void log(String what, Throwable t) {
+        System.out.println("K1Launcher: ".concat(what));
+        if (t != null) t.printStackTrace();
+        try {
+            PrintStream out = new PrintStream(new FileOutputStream(DIR.concat("/launcher.log")));
+            out.println(what);
+            if (t != null) t.printStackTrace(out);
+            out.close();
+        } catch (Throwable e) { }
+    }
+
+    /** Adds the menu entry as soon as Home has started, which may be after us. */
+    static class AddEntry implements Runnable {
+        public void run() {
+            try {
+                for (int i = 0; i < 300; i++) {
+                    if (com.amazon.ebook.booklet.home.HomeMenu.install("Homebrew", OPEN)) {
+                        log("menu entry added", null);
+                        return;
+                    }
+                    Thread.sleep(1000);
+                }
+                log("Home did not start, no menu entry", null);
+            } catch (Throwable t) {
+                log("no menu entry", t);
+            }
+        }
     }
 
     /** Opened. */
@@ -58,7 +93,7 @@ public class Launcher extends com.amazon.ebook.framework.d
         scan();
     }
 
-    public int[] D() { return new int[] { OPEN_EXPERIMENTAL }; }
+    public int[] D() { return new int[] { OPEN }; }
     public void a(q message) { }        // the framework has already switched to us
 
     void scan() {
