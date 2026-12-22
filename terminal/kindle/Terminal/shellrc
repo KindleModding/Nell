@@ -1,0 +1,2 @@
+# Runs at the start of every Terminal session. Add your own aliases and settings here.
+alias ll='ls -l'

@@ -42,3 +42,6 @@ __pycache__/
 /frotz/out/
 /nethack/src/
 /nethack/out/
+
+# Terminal: build and test output
+/terminal/out/
