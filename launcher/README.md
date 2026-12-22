@@ -55,6 +55,7 @@ into a folder `launcher`. Eject. On the serial console: `sh /mnt/us/launcher/set
 
 `check` compares md5s, because the class names are obfuscated and may differ in other versions.
 A factory reset should also restore `/opt` (from `/usr/default/opt.tar.gz`, per igorsk's blog).
+On the test device that archive is from 1.0.8, so `/opt` would go back to 1.0.8, not 1.2 (`../FIRMWARE.md`, "Flash layout").
 
 ## Files
 | | |

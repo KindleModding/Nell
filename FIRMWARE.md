@@ -31,6 +31,32 @@ for it. (No device-unlocking material here — just the platform.)
 - `/mnt/mmc` — SD card.
 - Boot: u-boot → kernel → initramfs (`initrd_main/linuxrc`) → `pivot_root` to the squashfs.
 
+## Flash layout
+
+Read from the test device (`/proc/rfs/bmlio`): Samsung OneNAND 256 MB at physical address 0, 128 KB blocks.
+
+| Area | Position | Blocks | Contents | On the test device |
+|---|---|---|---|---|
+| 1 | `0x00000000` | 12 | U-Boot 1.1.2, several copies | Mar 30 2008 |
+| 2 | `0x00180000` | 12 | main kernel | 1.2 |
+| 3 | `0x00300000` | 12 | recovery kernel | 1.0.8 |
+| 4 | `0x00480000` | 10 | main initrd | 1.0.8 |
+| 5 | `0x005c0000` | 10 | recovery initrd | 1.0.8 |
+| 6 | `0x00700000` | 112 | root filesystem (squashfs) | 1.0.8 |
+| 7 | `0x01500000` | 120 | default content (squashfs) | 1.0.8 |
+| 8 | `0x02400000` | 176 | `/opt` (ext3 on STL) | 1.2 |
+| 9 | `0x03a00000` | 1536 | `/mnt/us` (vfat on STL) | |
+| 10 | `0x0fa00000` | 2 | U-Boot environment | |
+
+- The test device is a **1.0.8 base with the 1.2 update on top**, so `extracted/fw/rootfs` (full 1.2 image) is not
+  exactly what it runs: busybox, uClibc, libm, libgcc_s, libtag and pppd differ. uClibc, libm and libgcc_s
+  differ by only 2 bytes each.
+- Only nodes 6-9 and 11-16 exist in `/dev/bml0`. For others: `mknod /tmp/bmlN b 137 N`, then read with `dd`.
+  Never write to these.
+- The serial number is in the flash chip's OTP area. U-Boot passes it to Linux in an ATAG (`/proc/usid`).
+- Deregistering leaves private data in `/opt`: `client.p12`, Amazon cookies, bookmarks, logs with the serial number.
+  Never share areas 8 or 9.
+
 ## Serial console (hardware)
 
 The device runs a `getty` login prompt on its serial port — useful for observing boot and
@@ -59,6 +85,8 @@ running programs. (Console settings only; no login details.)
   service menu: hold Home while resetting). Exactly one may be on the drive. For 1.2:
   `~/k1/extracted/update-016-KU3-029987.bin`, md5 `f9065e4265ca976afb28414d91b392fe`. Not tried.
 - Factory reset rebuilds `/opt` from `/usr/default/opt.tar.gz`. Not tried. It may change the root password.
+  On the test device that archive is from **1.0.8** (see "Flash layout"), so a reset should leave a 1.0.8
+  `/opt` with the 1.2 kernel, and the launcher packages, which need 1.2, would be refused.
 - While USB is connected `/mnt/us` is unmounted; writing there says "Read-only file system".
 
 ## Key files in the extracted tree
