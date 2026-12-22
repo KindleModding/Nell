@@ -10,6 +10,7 @@ int __wrap_ioctl(int fd, unsigned long r, ...)
 {
     va_list a; void *p;
     va_start(a, r); p = va_arg(a, void *); va_end(a);
+    if ((r & 0xff00) == 0x5000) { fprintf(stderr, "SOUND %lx %d\n", r & 0xffffffff, p ? *(int *)p : 0); return 0; }
     return (r & 0xff00) == 0x4600 ? eink_ioctl(fd, r, p) : __real_ioctl(fd, r, p);
 }
 #ifdef PC

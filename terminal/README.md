@@ -3,6 +3,7 @@
 A shell on the Kindle's own screen and keyboard: Home > Menu > Homebrew > Terminal.
 Status 2026-12-22: works on the device (root, typing, history, looking back, `top`, `vi`, symbols, letter
 sizes, leaving), with almost no ghosting.
+The beep, its note on the screen and the command name in the "Still running" question work there too.
 
 It starts as root without a password: the password is only checked by `login` and `su`, and Amazon's
 `execserver`, which starts our programs, runs as root (`id` on the device says `uid=0(root)`).
@@ -33,6 +34,9 @@ Alt and Shift can be held, or tapped first.
 - Programs started with `&` can keep running after you leave.
 - Don't start Doom, Frotz or NetHack from it: both would read the same keyboard.
 - The Kindle's `cat` needs Ctrl + D twice (BusyBox 1.01; the same on any terminal).
+- Beeps are played on the speaker at the Kindle's own volume, and noted on the screen. `BEEP=off` in `start.sh` silences them.
+- " beep " in the top right corner: the program beeped, or `vi` flashed the screen. It goes away with the next key.
+  In `vi`, press Alt + 1 (Esc) twice: the note tells you that you are out of insert mode.
 - `vi` started without a file name can't save with `:wq` ("(null)" 1L, -1C). Use `:w NAME`, or `:q!` to leave.
 - No colours, and programs see a `vt100`.
 

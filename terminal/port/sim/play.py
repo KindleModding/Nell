@@ -23,6 +23,7 @@ class Term:
         os.makedirs(self.dir + "/root/dev/fb"); os.makedirs(self.dir + "/root/dev/misc")
         self.fbfile = self.dir + "/root/dev/fb/0"; open(self.fbfile, "wb").write(b"\0" * 120000)
         self.kb = self.dir + "/root/dev/misc/keyboard"; os.mkfifo(self.kb); self.fd = os.open(self.kb, os.O_RDWR | os.O_NONBLOCK)
+        os.mkdir(self.dir + "/root/dev/sound"); self.dsp = self.dir + "/root/dev/sound/dsp"; open(self.dsp, "w").close()
         open(self.dir + "/us/hello.txt", "w").write("".join("line %d of the file\n" % i for i in range(1, 101)))
         if settings is not None: open(self.app + "/settings", "w").write(settings)
         box = ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-user", "--uid", "0", "--gid", "0", "--ro-bind", W + "/root", "/", "--proc", "/proc", "--tmpfs", "/tmp",
@@ -30,7 +31,7 @@ class Term:
         if BUILD == "sim":      # everything, start.sh included, inside the Kindle's filesystem
             shutil.copy(TOP + "/out/term.sim", self.app + "/term")
             if script: open(self.app + "/start.sh", "w").write(script)
-            cmd = box + ["--dev", "/dev", "--bind", self.fbfile, "/dev/fb/0", "--bind", self.kb, "/dev/misc/keyboard",
+            cmd = box + ["--dev", "/dev", "--bind", self.fbfile, "/dev/fb/0", "--bind", self.kb, "/dev/misc/keyboard", "--bind", self.dsp, "/dev/sound/dsp",
                          "--chdir", "/mnt/us/homebrew/Terminal", "/bin/sh", "./start.sh"]
         else:                   # only the shell runs there
             sh = self.dir + "/shell"
@@ -164,6 +165,10 @@ def programs():
     n = len(t.updates()); [t.run("echo %d" % i) for i in range(4)]; ok(t.full(n) <= 1, "after vi, scrolling is by jumps: %d" % t.full(n))
     t.run("more hello.txt"); ok("--More--" in t.screen() and "line 1 of" in t.screen(), "more: whole first page")
     t.text(" "); ok("--More--" in t.screen() and "line 30 of" in t.screen(), "more: next"); t.keep("more"); t.text("q")
+    n = len(t.updates()); t.run("vi"); t.text("iabc"); t.alt("1"); ok("beep" not in t.screen(), "vi: Esc"); n = len(t.updates()); t.alt("1"); time.sleep(.5)
+    ok(t.rows()[0].endswith(" beep") and t.rows()[0].startswith("abc"), "vi: second Esc shows a note"); u = t.updates()[n:]; ok(len(u) == 1 and "part" in u[0], "and nothing else: %s" % u); t.keep("beep")
+    t.text(":q!", enter=True); ok("beep" not in t.screen() and t.last_line().endswith("#"), "vi without a name: left with :q!")
+    open(t.dir + "/us/inv", "w").write("\033[H\033[7m" + "0" * 59 * 30 + "\033[0m"); t.run("cat inv; sleep 3"); t.until("000"); ok(open(t.fbfile, "rb").read().count(255) > 60000, "a screen that stays inverted is shown"); time.sleep(3); t.run("clear")
     t.run("top"); t.until("PID"); t.settle_after(); ok("PID" in t.screen().upper(), "top"); t.keep("top"); t.alt("c")
     t.tap(SYM); ok("Alt + letter" in t.screen(), "panel"); t.keep("panel"); t.text("j"); ok("Alt + letter" not in t.screen() and t.last_line().endswith("%"), "symbol typed"); t.shift(BKSP)
     t.tap(SYM); t.tap(BACK); ok(t.alive() and "Alt + letter" not in t.screen(), "Back closes the panel")
@@ -183,6 +188,25 @@ def broken():
     t = Term("noshell", script="exec ./term /mnt/us /nonexistent\n", shell="/nonexistent", settings="99")
     t.until("ended by itself"); s = open(t.fbfile, "rb").read(); ok(any(s), "says something"); t.keep("noshell")
     ok("shell ended after" in t.logged(), "log says why"); t.send(ENTER, ENTER + 128, settle=False); t.close(1)
+
+def beep():
+    """a beep is heard and noted, once; the terminal goes on meanwhile; BEEP=off"""
+    t = Term("beep"); t.alt(" "); t.text("nosuchthing"); t.alt(" "); time.sleep(.6); ok(t.rows()[0].endswith(" beep"), "note")
+    a = array.array("h", open(t.dsp, "rb").read()); left = a[::2]; tone = left[:5292]
+    ok(len(a) == 2 * 7497 and left == a[1::2], "length %d" % len(a)); ok(max(tone) in range(11000, 13000) and min(tone) in range(-13000, -11000), "loudness %d" % max(tone))
+    ok(sum(x < 0 <= y for x, y in zip(tone, tone[1:])) in range(118, 122), "1 kHz"); ok(not any(left[5292:]), "silence at the end")
+    ok("SOUND c0045005 16" in t.logged() and "SOUND c0045003 1" in t.logged() and "SOUND c0045002 44100" in t.logged(), "sound settings")
+    t.text("x"); ok("beep" not in t.rows()[0], "note goes away"); t.leave()
+    if BUILD == "sim":
+        t = Term("quiet", script=open(TOP + "/kindle/Terminal/start.sh").read().replace("BEEP=on", "BEEP=off")); t.text("nosuchthing"); t.alt(" "); time.sleep(.5)
+        ok(t.rows()[0].endswith(" beep") and os.path.getsize(t.dsp) == 0, "BEEP=off"); t.leave()
+
+def native():
+    """the question names the command; with the PC's own shell, because under qemu the process list shows the emulator"""
+    if BUILD == "sim": return
+    for cmd, want in (("sleep 60", "sleep 60"), ("sleep 60 60 60 60 60 60 60 60 60 60 60", "sleep 60 60 60 60 60 60 60 60...")):
+        t = Term("native", shell="/bin/sh"); t.run(cmd); t.tap(BACK); q = [l for l in t.rows() if "Still" in l]; ok(q == [" Still running: " + want], "names the command: %s" % q)
+        t.text("y", settle=False); t.close(0)
 
 def rand():
     """random keys, with output running"""

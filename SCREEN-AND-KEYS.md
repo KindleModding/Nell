@@ -49,6 +49,12 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
   `nethack/port/wink1.c` adds menus, message area and map. Both were good on the device: let text fill
   downwards instead of scrolling, mark a choice with a small arrow, refresh fully around menus.
 
+## Sound
+- `/dev/sound/dsp` is an ordinary OSS device: set 16 bits, stereo and 44100 Hz, write samples, then SYNC.
+  `play_beep()` in `terminal/port/term.c` works on the device. Volume is the Kindle's own.
+- The mixer switches "Left Mixer" and "Right Mixer" can mute it (`amixer sget 'Left Mixer'`). They were on in
+  the one check made, with no music playing.
+
 ## Running programs
 - `sh run.sh PROG` pauses `cvm` with SIGSTOP and always resumes it. If it is ever left
   paused: `killall -CONT cvm`.

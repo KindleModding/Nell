@@ -41,6 +41,14 @@ long vt_end(void)
     return vt.top + y;
 }
 
+int vt_inverted(void)
+{
+    int x, y, n = 0;
+    for (y = 0; y < vt.rows; y++)
+        for (x = 0; x < vt.cols; x++) n += (row(y)->c[x].at & A_REV) != 0;
+    return n > vt.rows * vt.cols * 3 / 4;
+}
+
 static void scroll_up(int from, int to, int n)
 {
     int y;
@@ -176,6 +184,8 @@ static void style(void)
     int i, p;
     for (i = 0; i < npar; i++) {
         p = par[i];
+        /* BusyBox vi "beeps" by drawing the screen inverted and, 0.1 s later, normally again. */
+        if ((!p || p == 27) && (pen.at & A_REV) && vt_inverted()) vt.bell = 1;
         if (!p) pen.at = 0;
         else if (p == 1) pen.at |= A_BOLD;
         else if (p == 4) pen.at |= A_UNDER;
@@ -292,6 +302,7 @@ static void escape(int c)
 static void control(int c)
 {
     switch (c) {
+    case 7: vt.bell = 1; break;
     case 8: if (vt.cx) vt.cx--; wrapnext = 0; break;
     case 9: while (vt.cx < vt.cols - 1 && !tabs[++vt.cx]) ; break;
     case 10: case 11: case 12: line_feed(); break;

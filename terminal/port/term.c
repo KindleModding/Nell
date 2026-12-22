@@ -21,6 +21,7 @@
 
 #define QUIET 40            /* ms without output before it is shown */
 #define LONGEST 1000        /* ms, for a program that never stops printing */
+#define FLASH 400           /* ms: an inverted screen that is gone sooner was a "beep" */
 #define PAUSE 2000          /* ms after typing before the cursor comes back: each place it was leaves a ghost */
 /* A full refresh is needed when much black turns white. Counted in bytes (4 pixels); a character is about 20. */
 #define ERASED_AT_ONCE 3000
@@ -57,6 +58,7 @@ static long mark = -1;      /* line where Enter was last pressed */
 static long look = -1;      /* first line while looking back, or -1 */
 static const char *const *panel; static int panel_n;
 static int typing;          /* hide the cursor */
+static int beep;            /* show a note in the corner until the next key */
 
 /* Scrolling line by line would redraw everything for each line. Instead, jump and leave empty space. */
 static void move_view(int streaming)
@@ -105,6 +107,8 @@ static void compose(void)
         cur_x = vt.cx;
         cur_y = vt.alt ? vt.cy : vt.top + vt.cy - view;
     }
+    if (beep && look < 0)
+        for (x = 0; x < 6; x++) { want[0][vt.cols - 6 + x].ch = " beep "[x]; want[0][vt.cols - 6 + x].at = A_REV; }
     if (panel) {
         y = vt.alt ? vt.cy : vt.top + vt.cy - view;
         from = y < rows / 2 ? rows - panel_n - 1 : 0;       /* away from the cursor */
@@ -290,23 +294,69 @@ static const char *start_shell(const char *folder, const char *program)
     return 0;
 }
 
-/* The program in front, if it isn't the shell itself. */
+/* The command in front, as it was typed, if it isn't the shell itself. */
 static int busy(char *name, int max)
 {
-    char path[40], b[200], *p, *q;
-    int fg = 0, fd, n;
+    char path[40];
+    int fg = 0, fd, n, i;
 
     if (pty < 0 || ioctl(pty, TIOCGPGRP, &fg) || fg <= 0 || fg == shell) return 0;
     strcpy(name, "a program");
-    sprintf(path, "/proc/%d/stat", fg);
+    sprintf(path, "/proc/%d/cmdline", fg);      /* the words, each ending in a 0 byte */
     if ((fd = open(path, O_RDONLY)) >= 0) {
-        n = read(fd, b, sizeof b - 1);
+        n = read(fd, name, max);
         close(fd);
-        b[n > 0 ? n : 0] = 0;
-        p = strchr(b, '('); q = strrchr(b, ')');
-        if (p && q > p) sprintf(name, "%.*s", q - p - 1 < max ? (int)(q - p - 1) : max, p + 1);
+        if (n <= 0) { strcpy(name, "a program"); return 1; }
+        if (n == max && name[n - 1]) memcpy(name + n - 3, "...", 3);
+        else while (n && !name[n - 1]) n--;
+        name[n] = 0;
+        for (i = 0; i < n; i++) if ((unsigned char)name[i] < 32) name[i] = ' ';
     }
     return 1;
+}
+
+/* ------------------------------------------------------------------- sound */
+
+/* 0.12 s of 1 kHz, the way Amazon's MP3 player does it (OSS, 16 bits, stereo). The volume is the Kindle's own. */
+static const char *play_beep(void)
+{
+    enum { RATE = 44100, TONE = RATE * 12 / 100, ALL = TONE + RATE / 20, FADE = RATE / 200 };
+    static short s[ALL * 2];
+    int fd, i, v, a = 0, b = 1704 << 8, bits = 16, stereo = 1, rate = RATE;     /* 1704 = 12000 * sin(w) */
+
+    for (i = 0; i < TONE; i++) {        /* sine: next = 2 cos(w) * this - last; the rest stays silent */
+        v = (int)(((long long)b * 32436 >> 14) - a); a = b; b = v;
+        v = a >> 8;
+        if (i < FADE) v = v * i / FADE;
+        if (i > TONE - FADE) v = v * (TONE - i) / FADE;
+        s[2 * i] = s[2 * i + 1] = v;
+    }
+    alarm(4);                           /* never hang on the sound driver */
+    if ((fd = open("/dev/sound/dsp", O_WRONLY | O_NONBLOCK)) < 0) return "/dev/sound/dsp";
+    fcntl(fd, F_SETFL, 0);
+    if (ioctl(fd, 0xC0045005, &bits) < 0) return "sample format";       /* SNDCTL_DSP_SETFMT */
+    if (ioctl(fd, 0xC0045003, &stereo) < 0) return "stereo";
+    if (ioctl(fd, 0xC0045002, &rate) < 0) return "sample rate";
+    if (write(fd, s, sizeof s) != sizeof s) return "write";
+    if (ioctl(fd, 0x5001, 0) < 0) return "sync";                        /* wait until it has been played */
+    close(fd);
+    return 0;
+}
+
+/* In a process of its own, so that keys and screen don't have to wait. */
+static void start_beep(void)
+{
+    static pid_t player;
+    static int off = -1;
+    const char *bad;
+
+    if (off < 0) off = getenv("BEEP") && !strcmp(getenv("BEEP"), "off");
+    if (off || (player > 0 && waitpid(player, 0, WNOHANG) == 0)) return;        /* one at a time */
+    fflush(stdout);
+    if ((player = fork())) return;
+    close(pty); close(kfd);
+    if ((bad = play_beep())) fprintf(stderr, "beep: %s: %s\n", bad, strerror(errno));
+    _exit(0);
 }
 
 /* ---------------------------------------------------------------- keyboard */
@@ -411,8 +461,9 @@ static int press(int k)
     static char title[60];
     static const char *question[2] = { title, " Y  stop it and leave     any other key  go on" };
     static long last_back; static int backs;
-    char name[24];
+    char name[33];              /* fits beside "Still running" with the largest letters */
 
+    beep = 0;
     if (k == K_BACK) {                                  /* the button can bounce */
         int again = backs++ && since(last_back) < 300;
         last_back = now();
@@ -489,8 +540,8 @@ static void say(const char *s) { vt_put((const unsigned char *)s, strlen(s)); }
 static int run(void)
 {
     unsigned char b[4096];
-    long dirty_at = 0, quiet_at = 0, key_at = 0, started = now();
-    int dirty = 1, keys = 0, n, i, wait, ended = 0, status = 0, k;
+    long dirty_at = 0, quiet_at = 0, key_at = 0, started = now(), inverted_at = 0;
+    int inverted = 0, dirty = 1, keys = 0, n, i, wait, ended = 0, status = 0, k;
 #ifdef SIM
     int idle = 0;
 #endif
@@ -529,6 +580,7 @@ static int run(void)
         n = bytes(pty, b, sizeof b);
         if (n > 0) {
             vt_put(b, n);
+            if (vt.bell) { vt.bell = 0; beep = 1; start_beep(); }
             if (!dirty) { dirty = 1; dirty_at = now(); }
             quiet_at = now();
         } else if (!ended) {
@@ -546,8 +598,11 @@ static int run(void)
         }
         if (typing && since(key_at) >= PAUSE) { typing = 0; if (!dirty) refresh(0); }
         if (dirty && (since(quiet_at) >= QUIET || since(dirty_at) >= LONGEST)) {
-            refresh(since(quiet_at) < QUIET);
-            dirty = 0;
+            int now_inverted = vt_inverted();
+            if (now_inverted && !inverted) inverted_at = now();
+            inverted = now_inverted;
+            if (inverted && since(inverted_at) < FLASH) quiet_at = dirty_at = now();    /* look again soon */
+            else { refresh(since(quiet_at) < QUIET); dirty = 0; }
         }
     }
 }
@@ -560,6 +615,11 @@ int main(int argc, char **argv)
 
     setvbuf(stdout, 0, _IOLBF, 0);
     catch_faults();
+    if (argc > 1 && !strcmp(argv[1], "--beep")) {       /* only try the sound */
+        if ((bad = play_beep())) printf("beep: %s: %s\n", bad, strerror(errno));
+        else printf("beep: played\n");
+        return bad != 0;
+    }
     signal(SIGPIPE, SIG_IGN);
     if (fb_open() || key_open()) return 1;
     kfd = open("/dev/misc/keyboard", O_RDONLY | O_NONBLOCK);    /* same queue as k1key.c, whose handle is private */

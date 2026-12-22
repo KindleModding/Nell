@@ -9,7 +9,7 @@ rm -f "${W:?}"/*.log
 [ -d "$W/root" ] || { FW=../extracted/fw; mkdir "$W/root"; cp -a $FW/rootfs/. "$W/root/"; rm -r "${W:?}/root/opt"; cp -a $FW/opt "$W/root/opt"; }
 ./build.sh test
 python3 port/sim/compare.py out/vtcheck "$W/compare" 300 > "$W/compare.log" 2>&1 &
-for b in sim pc; do for t in shell view programs cursor broken rand; do
+for b in sim pc; do for t in shell view programs cursor broken beep native rand; do
     (python3 port/sim/play.py "$W" $t $b > "$W/$t.$b.log" 2>&1 || echo "FAIL $t $b (see $W/$t.$b.log)" >> "$W/$t.$b.log") &
 done; done
 wait

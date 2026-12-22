@@ -14,6 +14,7 @@ extern struct vt {
     long top, first;            /* first = oldest line still kept */
     long touched;               /* lowest line number written or moved to; the caller resets it */
     int alt;                    /* a full-screen program has switched to the second screen */
+    int bell;                   /* the program beeped or flashed the screen; the caller resets it */
     int appkeys, cursor;        /* arrow keys send ESC O x; cursor is visible */
 } vt;
 
@@ -23,5 +24,6 @@ void vt_resize(int cols, int rows);         /* long lines are wrapped again */
 const struct line *vt_row(int y);           /* a row of the screen */
 const struct line *vt_line(long n);         /* a line of the main screen or the text before it */
 long vt_end(void);                          /* last line in use */
+int  vt_inverted(void);                     /* nearly the whole screen is white on black */
 void vt_reply(const char *s);               /* supplied by the caller: an answer for the program */
 #endif

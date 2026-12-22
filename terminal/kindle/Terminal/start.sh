@@ -7,5 +7,6 @@ PS1='\w \$ '
 PAGER=/bin/more
 EDITOR=/bin/vi
 ENV="`pwd`/shellrc"         # commands the shell runs first
-export TERM PATH HOME PS1 PAGER EDITOR ENV
+BEEP=on                     # off: only the note on the screen
+export BEEP TERM PATH HOME PS1 PAGER EDITOR ENV
 exec ./term /mnt/us /bin/sh
