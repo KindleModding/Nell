@@ -25,6 +25,9 @@
  *    of 4. USB drives never notice (their only such packet ends in zeros), but
  *    it ruins most network frames. While we are loaded, the one instruction
  *    that does it is replaced by a no-op; see fix_tail().
+ *  - It waits for the interrupt line to change. In deep sleep the processor is off but the
+ *    chip isn't: a packet from the PC raises the line unseen, it stays that way, and nothing
+ *    would ever arrive again. vbus_check() looks for that; see missed_interrupt().
  *  - Unloading leaves the pull-up on, so the PC wouldn't notice. We drop it.
  */
 #include <linux/config.h>
@@ -94,6 +97,10 @@ MODULE_PARM_DESC(host_addr, "Ethernet address given to the PC");
 static int fix = 1;
 module_param(fix, int, 0444);
 MODULE_PARM_DESC(fix, "1: correct pdc.ko's handling of odd packet lengths (default), 0: leave it");
+
+static int missed;
+module_param(missed, int, 0444);
+MODULE_PARM_DESC(missed, "how often missed_interrupt() stepped in (only to read)");
 
 struct k1dev {
 	spinlock_t		lock;
@@ -552,6 +559,23 @@ static void k1_disconnect(struct usb_gadget *g)
 	d->config = 0;
 }
 
+/*
+ * An interrupt that is still waiting here, with interrupts off, was missed or is just coming in. Switching the
+ * chip's interrupt output off and on makes a new edge. At worst pdc.ko's handler runs once more and finds nothing.
+ */
+static void missed_interrupt(struct pdc_globals *p)
+{
+	u16 mode = readw(p->base_address + DC_MODE_REG) & ~MODE_VBUSSTAT;
+
+	if (!(mode & MODE_GLINTENA) ||
+	    !(readl(p->base_address + DC_INTERRUPT_REG) & (p->intr_enables | p->intr_enables_bulk)))
+		return;
+	writew(mode & ~MODE_GLINTENA, p->base_address + DC_MODE_REG);
+	udelay(5);
+	writew(mode, p->base_address + DC_MODE_REG);
+	missed++;
+}
+
 /* Runs every second while there is power on the cable, in place of pdc.ko's own check. */
 #define GPIO_USB_SUSPEND 56	/* no current from USB, as in pdc.c */
 
@@ -562,6 +586,7 @@ static void vbus_check(unsigned long data)
 
 	local_irq_save(flags);
 	if (readw(p->base_address + DC_MODE_REG) & MODE_VBUSSTAT) {
+		missed_interrupt(p);
 		mod_timer(&p->vbus_timer, jiffies + VBUS_TIMER_INTERVAL);
 	} else {
 		writel(0x00170000, p->base_address + OTG_CONTROL_REG);

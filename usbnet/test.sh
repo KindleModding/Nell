@@ -28,7 +28,7 @@ for s in high full; do
 done
 wait
 for f in real high full; do grep -q K1SIM-END "$W/$f.log" || echo "FAIL: did not finish" >> "$W/$f.log"; done
-for f in high.pc full.pc; do grep -q 'PASS without our protection' "$W/$f.log" || echo "FAIL: did not finish" >> "$W/$f.log"; done
+for f in high.pc full.pc; do grep -q 'session survives sleep' "$W/$f.log" || echo "FAIL: did not finish" >> "$W/$f.log"; done
 for f in "$W"/*.log; do echo "$(basename "$f"): $(grep -ac PASS "$f") passed"; grep -aE 'FAIL|Oops|SIM-BUG|Sanitizer|runtime error' "$f" || true; done
 if grep -qaE 'FAIL|Oops|SIM-BUG|Sanitizer|runtime error' "$W"/*.log; then echo "SOME TESTS FAILED"; exit 1; fi
 echo "ALL PASS"

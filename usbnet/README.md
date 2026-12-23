@@ -2,7 +2,7 @@
 
 Homebrew entry that turns the USB port from a drive into a network connection with an ssh server.
 No serial cable needed. Status 2026-12-23: works on the device, from Linux in WSL2. Not tried there: the DHCP server (addresses
-were set by hand), macOS, and what happens when the Kindle sleeps.
+were set by hand) and macOS.
 Needs firmware 1.2 and the launcher (`../launcher`).
 
 ## Use
@@ -14,7 +14,8 @@ Needs firmware 1.2 and the launcher (`../launcher`).
    Start the entry again to turn it off later. A reboot also turns it off; nothing starts by itself.
 
 - To log in without a password, put your public key in `homebrew/USB Network/authorized_keys` before starting.
-- While on, the Kindle isn't a drive. Left on in the background, the connection dies when the Kindle sleeps.
+- While on, the Kindle isn't a drive. Left on in the background, ssh goes on working while the
+  Kindle sleeps: programs on it stop during deep sleep, but typing in the ssh session wakes it.
 - Addresses are at the top of `start.sh`; change them if your own network uses 192.168.17.x.
 - The ssh server listens only on the USB address. The Kindle's own key (`hostkey`) is made on first start and kept.
   It sits on the drive, so don't pass the folder on with it.
@@ -28,7 +29,7 @@ Needs firmware 1.2 and the launcher (`../launcher`).
 
 WSL, with the entry running and the cable in. In an administrator PowerShell: `usbipd list`, find `0525:a4a1`, then
 `usbipd bind --busid X-Y` (once) and `usbipd attach --wsl --busid X-Y` (every time it is plugged in). In WSL:
-`sudo modprobe -a vhci_hcd cdc_ether` before attaching; `ip link` afterwards to find the name; then the two `ip` commands above.
+`sudo modprobe -a vhci_hcd cdc_ether` before attaching (once per WSL start); then `./connect.sh`, or by hand: `ip link` afterwards to find the name; then the two `ip` commands above.
 
 ## If it doesn't work
 - `homebrew/last-run.log`, and `last-log.txt` in this folder (written when turned off) say what happened.
@@ -41,6 +42,12 @@ WSL, with the entry running and the cable in. In an administrator PowerShell: `u
   `pdc.ko` turns around the last 1-3 bytes of packets whose length isn't a multiple of 4. Drives never notice; networks
   can't work with it. While loaded, k1ether replaces the one instruction responsible by a no-op, after checking the code
   around it, and puts it back on unloading. Confirmed on the device 2026-12-23: pings of every length modulo 4 come back.
+- In deep sleep the processor is off but the USB chip isn't. A packet from the PC then raises an interrupt nobody sees, and
+  `pdc.ko` waits for the next one forever: seen on the device 2026-12-23 as a dead session that still said "connected".
+  k1ether checks once a second and makes the chip repeat it (`/sys/module/k1ether/parameters/missed` counts). Works in the
+  simulator, which can lose interrupts the same way (`cpuoff`), and on the device (2026-12-23: `missed` was 6 after a long
+  sleep, ssh still answered). Traffic on the cable wakes the processor (`FPOW: wake source was USB_WAKE` in `dmesg`), so ssh
+  answers at once even with the sleep screen showing.
 - Configuration number 2 instead of 1 keeps the Kindle from going into drive mode.
 - `port/usbnet.c`: the screen, and a small DHCP server. `port/oldcalls.c`: system calls this old kernel has, replacing the
   C library's newer ones. ssh server: Dropbear 2026.95 (`upstream/`, options in `port/localoptions.h`), with `scp` built in.

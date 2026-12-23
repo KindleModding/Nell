@@ -199,8 +199,8 @@ static void draw_page(const char *me, const char *pc)
 	y += 20;
 	y = say(y, bold, "Back: turn it off");
 	y = say(y, bold, "Enter: leave it on and return to the Kindle") + 6;
-	y = say(y, normal, "Left on, it stops working whenever the Kindle");
-	say(y, normal, "sleeps. While you see this page it doesn't sleep.");
+	y = say(y, normal, "Left on, it goes on in the background, but pauses");
+	say(y, normal, "while the Kindle sleeps. On this page it doesn't.");
 }
 
 static int screen(const char *me, const char *pc)

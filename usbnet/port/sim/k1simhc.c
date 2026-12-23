@@ -4,7 +4,9 @@
  *
  * The chip model covers what pdc.c uses. Interrupts are delivered at once, with
  * interrupts off. Things a real chip would not forgive are reported with "SIM-BUG".
- * Module parameters: cable (0/1, writable), fullspeed (PC port without high speed).
+ * Module parameters: cable (0/1, writable), fullspeed (PC port without high speed), cpuoff (0/1, writable):
+ * the Kindle's processor is off, as in deep sleep, but the chip isn't. An interrupt raised meanwhile is lost, and
+ * as the driver waits for an edge, it gets no other until the chip's line has gone away and come back.
  */
 #include <linux/config.h>
 #include <linux/module.h>
@@ -23,9 +25,10 @@
 #include "../core/hub.h"
 #include "pdc_types.h"
 
-static int cable, fullspeed;
+static int cable, fullspeed, cpuoff;
 module_param(cable, int, 0644);
 module_param(fullspeed, int, 0644);
+module_param(cpuoff, int, 0644);
 static int bugs, events, naks;
 module_param(bugs, int, 0444);
 module_param(events, int, 0444);
@@ -42,12 +45,22 @@ static struct chip {
 } c;
 static irqreturn_t (*isr)(int, void *, struct pt_regs *);
 static void *isr_data;
+static int stuck, in_isr;
 
 static void raise(u32 bits)
 {
 	c.ints |= bits;
-	if (isr && !c.asleep && (c.ints & (c.inten | IE_BRST)) && (c.mode & MODE_GLINTENA || bits & IE_VBUS))
+	if (isr && !c.asleep && (c.ints & (c.inten | IE_BRST)) && (c.mode & MODE_GLINTENA || bits & IE_VBUS)) {
+		if (cpuoff && !stuck) { stuck = 1; printk(KERN_INFO "sim: interrupt %x lost\n", c.ints); }
+		if (stuck) return;
+		in_isr++;
 		isr(3, isr_data, NULL);
+		in_isr--;
+	}
+}
+static void line_changed(void)	/* after a register write */
+{
+	if (!(c.mode & MODE_GLINTENA) || !(c.ints & (c.inten | IE_BRST))) stuck = 0;
 }
 static void clear_ep(int i) { c.ep[i].len = c.ep[i].pos = c.ep[i].full = 0; }
 static void chip_reset(void)
@@ -105,11 +118,14 @@ void k1sim_write(unsigned reg, u32 val, int size)
 	case DC_MODE_REG:
 		if (val & MODE_SFRESET) { chip_reset(); c.ints = 0; c.inten = 0; }
 		if (c.mode & MODE_GOSUSP && !(val & MODE_GOSUSP)) c.asleep = 1;
+		i = c.mode;
 		c.mode = val & ~MODE_SFRESET;
+		line_changed();
+		if (!in_isr && !(i & MODE_GLINTENA) && c.mode & MODE_GLINTENA) raise(0);
 		break;
 	case DC_INTR_CONFIG_REG: c.intcfg = val; break;
-	case DC_INTR_ENABLE_REG: c.inten = val; break;
-	case DC_INTERRUPT_REG: c.ints &= ~val; break;
+	case DC_INTR_ENABLE_REG: c.inten = val; line_changed(); break;
+	case DC_INTERRUPT_REG: c.ints &= ~val; line_changed(); break;
 	case DC_EP_INDEX_REG:
 		if (val != EP0SETUP && val > 15) BUG_NOTE("endpoint index %x", val);
 		c.idx = val == EP0SETUP ? 16 : val & 15; break;

@@ -21,4 +21,8 @@ ok "session outlives netwatchd" "$($K 'sleep 5; echo alive')" alive
 ok "and wancontrol" "$($K 'echo 43 > /proc/tcpreset; sleep 1; echo alive')" alive
 ok "without our protection it is cut" "$($K 'umount /proc/tcpreset; killall -CONT netwatchd; sleep 5; echo alive' 2>/dev/null)" ""
 $K 'killall -STOP netwatchd; mount -o bind /dev/null /proc/tcpreset'
+# Asleep: the processor is off for 3 s, and meanwhile the PC sends something. The session has to go on afterwards.
+ok "session survives sleep" "$(timeout 25 $K '(sleep 1; echo 1 > /sys/module/k1simhc/parameters/cpuoff; sleep 3; echo 0 > /sys/module/k1simhc/parameters/cpuoff) >/dev/null 2>&1 </dev/null &
+    read x; echo $x' < <(sleep 2; echo awake; sleep 12))" awake
+ok "thanks to missed_interrupt()" "$($K 'test `cat /sys/module/simether/parameters/missed` -ge 1 && echo yes')" yes
 $K 'touch /tmp/done'

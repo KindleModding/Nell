@@ -7,12 +7,17 @@ it was moved to 192.168.17.x because the user's other Kindles use 15 and 16.
 The first version lost ssh after 104 s (Amazon's `netwatchd`, see README). Fixed in `start.sh`; confirmed the same day with
 `ssh root@192.168.17.244 'grep tcpreset /proc/mounts; sleep 240; echo still here'`.
 
+Deep sleep (about 20 minutes idle) killed the connection, also after waking. Fixed in `k1ether.ko`; confirmed 2026-12-23:
+after a long sleep `echo hello` answered at once, before and after waking with Alt-AA. `missed` was 6, and `dmesg` showed
+`stopping tasks` / `wake source was USB_WAKE` / `restarting tasks`: traffic on the cable wakes the processor.
+To repeat: log in, let it sleep 25 minutes, type something, then `cat /sys/module/k1ether/parameters/missed` (1 or more).
+
 md5s of `kindle/USB Network/`:
 
     bbed76050c1374decfba6e97865c8011  dropbear
-    8cfd7c0c211c64ffd077d8eb3eb94a89  k1ether.ko
+    83ffdf1723104c7cc6c5e5895dc59403  k1ether.ko
     9cb4e0acf9d7c58c96abe6ac604f2c13  start.sh
-    86acaf6ef2cb08c15d62fc1f5ec75076  usbnet
+    98d46ba6e529025cbedf7689e29cc4c5  usbnet
 
 1. Copy the folder `kindle/USB Network` into `homebrew` on the Kindle drive, eject, unplug the cable.
 2. Home > Menu > Homebrew > USB Network, then plug the cable in ("The cable is in, but no computer answers" until step 4).
@@ -27,7 +32,7 @@ md5s of `kindle/USB Network/`:
         ssh root@192.168.17.244
         echo hello > t.txt; scp -O t.txt root@192.168.17.244:/mnt/us/
 
-6. Enter on the Kindle (leave on): ssh should still work until the Kindle sleeps.
+6. Enter on the Kindle (leave on): ssh should still work, also with the sleep screen showing.
 7. Start the entry again, Back: asks to unplug; do so, plug in again: the drive should be back.
 
 Wanted back: which steps worked, the ping output, how long a login takes; on failure `homebrew/last-run.log` and
