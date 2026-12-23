@@ -48,7 +48,7 @@ Recovery, mildest first: the uninstall package; on the console, delete
 
 ## Firmware versions
 The packages don't change the firmware version. Settings offers them for 1.2 and 1.2.1; `setup.sh` also compares six of Amazon's files.
-- **1.2**: works on the device (packages with the limit at 1.2 only; the present ones differ just in that limit).
+- **1.2**: works on the device; the present install package (limit raised to 1.2.1) was confirmed there 2026-12-23.
 - **1.2.1** (299870020, 2015): replaces only the certificates and the version files. Checked 2026-12-23 in the simulator with
   Amazon's real update: Settings accepts our package, install, use and uninstall work. Not tried on a device.
 - **1.0.8**: not supported by the packages, but the same `K1Launcher.jar` passes `sim/test_ui.sh` on the 1.0.8 interface (from the

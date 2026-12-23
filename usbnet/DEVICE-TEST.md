@@ -12,6 +12,8 @@ after a long sleep `echo hello` answered at once, before and after waking with A
 `stopping tasks` / `wake source was USB_WAKE` / `restarting tasks`: traffic on the cable wakes the processor.
 To repeat: log in, let it sleep 25 minutes, type something, then `cat /sys/module/k1ether/parameters/missed` (1 or more).
 
+DHCP: passed 2026-12-23. `sudo dhcpcd -4 enx024b31000002` in WSL was offered and leased 192.168.17.201; no default route added.
+
 md5s of `kindle/USB Network/`:
 
     bbed76050c1374decfba6e97865c8011  dropbear

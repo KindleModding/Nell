@@ -1,8 +1,7 @@
 # USB Network: ssh to the Kindle 1 over its USB cable
 
 Homebrew entry that turns the USB port from a drive into a network connection with an ssh server.
-No serial cable needed. Status 2026-12-23: works on the device, from Linux in WSL2. Not tried there: the DHCP server (addresses
-were set by hand) and macOS.
+No serial cable needed. Status 2026-12-23: works on the device, from Linux in WSL2. Not tried there: macOS.
 Needs firmware 1.2 and the launcher (`../launcher`).
 
 ## Use
@@ -22,7 +21,8 @@ Needs firmware 1.2 and the launcher (`../launcher`).
 
 ## Computers
 - **Linux**: works as is (`cdc_ether`). The Kindle gives the computer its address, 192.168.17.201, and no router or DNS,
-  so its internet connection stays as it was. By hand: `sudo ip addr add 192.168.17.201/24 dev NAME; sudo ip link set NAME up`.
+  so its internet connection stays as it was. If nothing asks for the address by itself (WSL): `sudo dhcpcd -4 NAME`
+  (confirmed 2026-12-23; stop it with `sudo dhcpcd -x NAME`), or by hand: `sudo ip addr add 192.168.17.201/24 dev NAME; sudo ip link set NAME up`.
 - **Windows**: no driver of its own for this kind of device (it would need RNDIS, which Amazon's USB driver can't do).
   Pass the Kindle on to WSL with usbipd, below.
 - **macOS**: supports CDC Ethernet; not tried.
