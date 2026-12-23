@@ -10,7 +10,8 @@ book who gets the Primer, an interactive book that can do rather more than show 
 ## Install
 
 1. **Check the firmware.** Home > Menu > Settings must show **Kindle 1.2** or **Kindle 1.2.1** at the bottom.
-   If it is older, install Amazon's 1.2 update first.
+   If it is older, install [Amazon's 1.2 update](https://s3.amazonaws.com/G7G_FirmwareUpdates_WebDownloads/Update_kindle_1.2.bin) first (28 MB, straight from Amazon):
+   copy it to the Kindle drive and do step 3, then check the version again and go on with step 2.
 2. Download [Update_homebrew_install.bin](../../releases/latest/download/Update_homebrew_install.bin), copy it to the
    top folder of the Kindle drive, and eject.
 3. Plug in the power adapter. Home > Menu > Settings > Menu > **Update Your Kindle** > OK.

@@ -25,7 +25,7 @@ space, `.`, `-`, `_`. The first 10 are shown. Output goes to `homebrew/last-run.
 ## Install over USB, without a serial console
 Install, uninstall and reinstall all work on the device (2026-12-22), also after a reboot.
 1. Settings must show "Kindle 1.2 (299870016)" or "Kindle 1.2.1 (299870020)" at the bottom. Other versions won't offer
-   the update. Older: install Amazon's `Update_kindle_1.2.bin` first.
+   the update. Older: install Amazon's [`Update_kindle_1.2.bin`](https://s3.amazonaws.com/G7G_FirmwareUpdates_WebDownloads/Update_kindle_1.2.bin) first.
 2. Copy `kindle/Update_homebrew_install.bin` to the top folder of the Kindle drive, and eject.
 3. Plug in the power adapter. Home > Menu > Settings > Menu > Update Your Kindle > OK.
 4. When Home is back: Menu > Homebrew. What happened is in `homebrew-install.txt` on the drive.
