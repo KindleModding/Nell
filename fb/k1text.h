@@ -16,6 +16,7 @@ extern const struct font text_fonts[TEXT_SIZES][8];     /* [size][style flags] *
 extern const unsigned short text_extra[];
 
 int text_has(int c);                                    /* 1 if the fonts contain it */
+const struct glyph *text_glyph(const struct font *f, int c);
 int text_char_width(const struct font *f, int c);
 int text_width(const struct font *f, const char *s);
 /* x, y = top left of the character's cell. Draws only the character, not its background.

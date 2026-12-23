@@ -45,3 +45,7 @@ __pycache__/
 
 # Terminal: build and test output
 /terminal/out/
+
+# Puzzles: unpacked by puzzles/build.sh from upstream/
+/puzzles/src/
+/puzzles/out/

@@ -11,14 +11,14 @@ static int find(int c)
     return -1;
 }
 
-static const struct glyph *glyph(const struct font *f, int c)
+const struct glyph *text_glyph(const struct font *f, int c)
 {
     int i = find(c);
     return f->g + (i < 0 ? '?' - 32 : i);
 }
 
 int text_has(int c) { return find(c) >= 0; }
-int text_char_width(const struct font *f, int c) { return glyph(f, c)->adv; }
+int text_char_width(const struct font *f, int c) { return text_glyph(f, c)->adv; }
 
 int text_width(const struct font *f, const char *s)
 {
@@ -29,7 +29,7 @@ int text_width(const struct font *f, const char *s)
 
 int text_char(int x, int y, const struct font *f, int color, int c)
 {
-    const struct glyph *g = glyph(f, c);
+    const struct glyph *g = text_glyph(f, c);
     const unsigned char *p = f->bits + g->off;
     int row, col;
 

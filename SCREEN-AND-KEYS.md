@@ -80,7 +80,9 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
 - Programs whose data files are raw C structures (NetHack's levels) need their data tools built for ARM
   too, run under qemu: this ABI pads structures differently.
 - `/mnt/us` is FAT: no hard links, and names ignore case.
-- There is no libm, and integer division is slow.
+- There is no libm, and integer division is slow. `puzzles/build.sh` shows how to compile the maths functions
+  from uClibc's source, and `puzzles/port/armlib.c` has a much faster division; both checked against the PC.
+- `qsort()` orders equal entries differently from the PC's, so results can differ without being wrong.
 
 ## Testing without the device
 Link with `-Wl,--wrap=ioctl fb/sim/wrap.c`, then run

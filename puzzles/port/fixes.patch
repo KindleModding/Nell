@@ -1,0 +1,22 @@
+--- a/guess.c	2026-11-28 17:30:03.000000000 -0800
++++ b/guess.c	2026-12-22 16:17:35.232069480 -0800
+@@ -948,6 +948,8 @@
+             ui->peg_cur++;
+         ret = MOVE_UI_UPDATE;
+     } else if (button == 'D' || button == 'd' || button == '\b') {
++        if (ui->peg_cur >= from->params.npegs)
++            return MOVE_NO_EFFECT;      /* on the marks, there is no peg to remove */
+         if (!ui->display_cur || ui->curr_pegs->pegs[ui->peg_cur] != 0) {
+             ui->display_cur = true;
+             set_peg(&from->params, ui, ui->peg_cur, 0);
+--- a/mines.c	2026-11-28 17:30:03.000000000 -0800
++++ b/mines.c	2026-12-22 16:17:35.239539629 -0800
+@@ -2503,7 +2503,7 @@
+                     x = iter->tile[j] % w;
+                     y = iter->tile[j] / w;
+                     if (x < xmin) {
+-                        mask <<= x-xmin;
++                        mask <<= xmin-x;
+                         xmin = x;
+                     }
+                     mask += 1 << ((y-ymin)*3 + (x-xmin));
