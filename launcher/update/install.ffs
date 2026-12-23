@@ -4,7 +4,7 @@
 US=/mnt/us
 LOG=$US/homebrew-install.txt
 SRC=$PWD/files
-rm -f $US/Update_homebrew_install*.bin $US/Update_299870016_299870017.bin    # or "Update Your Kindle" would offer it again
+rm -f $US/Update_homebrew_install*.bin $US/Update_299870016_299870021.bin    # or "Update Your Kindle" would offer it again
 
 {
     mv $SRC/launch.txt $SRC/launch.sh   # packed as .txt, or the updater would run it

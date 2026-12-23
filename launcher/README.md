@@ -1,7 +1,7 @@
 # Homebrew launcher for the Kindle 1
 
 Starts native programs from the Kindle's own interface: Home > Menu > **Homebrew**.
-Built for firmware 1.2 (016-KU3-029987) only. Status 2026-12-22:
+For firmware 1.2 (016-KU3-029987) and 1.2.1, see "Firmware versions". Status 2026-12-22, on 1.2:
 works on the device, with its own menu entry; Experimental stays.
 
 ## How it works
@@ -24,7 +24,8 @@ space, `.`, `-`, `_`. The first 10 are shown. Output goes to `homebrew/last-run.
 
 ## Install over USB, without a serial console
 Install, uninstall and reinstall all work on the device (2026-12-22), also after a reboot.
-1. Settings must show "Kindle 1.2 (299870016)" at the bottom. Other versions won't offer the update.
+1. Settings must show "Kindle 1.2 (299870016)" or "Kindle 1.2.1 (299870020)" at the bottom. Other versions won't offer
+   the update. Older: install Amazon's `Update_kindle_1.2.bin` first.
 2. Copy `kindle/Update_homebrew_install.bin` to the top folder of the Kindle drive, and eject.
 3. Plug in the power adapter. Home > Menu > Settings > Menu > Update Your Kindle > OK.
 4. When Home is back: Menu > Homebrew. What happened is in `homebrew-install.txt` on the drive.
@@ -44,6 +45,16 @@ Recovery, mildest first: the uninstall package; on the console, delete
 `/opt/amazon/ebook/booklet/K1Launcher.jar` and reboot; hold Home while resetting for the service menu
 (igorsk's blog, part 2), which has Firmware Reset (rebuilds `/opt`, reportedly erases books) and Firmware update
 (reflash from a full `update-016-KU3-029987.bin`). Reset and reflash may change the serial password. Untested here.
+
+## Firmware versions
+The packages don't change the firmware version. Settings offers them for 1.2 and 1.2.1; `setup.sh` also compares six of Amazon's files.
+- **1.2**: works on the device (packages with the limit at 1.2 only; the present ones differ just in that limit).
+- **1.2.1** (299870020, 2015): replaces only the certificates and the version files. Checked 2026-12-23 in the simulator with
+  Amazon's real update: Settings accepts our package, install, use and uninstall work. Not tried on a device.
+- **1.0.8**: not supported by the packages, but the same `K1Launcher.jar` passes `sim/test_ui.sh` on the 1.0.8 interface (from the
+  dump's area 6, `/usr/default/opt.tar.gz`). It would need its md5s in `setup.sh` and a wider limit; the programs are untested there.
+- 1.0.0, 1.0.4, 1.1, 1.1.1: no copies to check. Amazon's 1.2 update accepts everything from 121380292.
+The number is build * 10000 + revision: 016-KU3-029987 is 299870016.
 
 ## Install from the serial console
 While USB is connected the Kindle unmounts `/mnt/us`, so commands there fail ("Read-only file system").
