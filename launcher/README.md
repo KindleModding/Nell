@@ -57,6 +57,29 @@ into a folder `launcher`. Eject. On the serial console: `sh /mnt/us/launcher/set
 A factory reset should also restore `/opt` (from `/usr/default/opt.tar.gz`, per igorsk's blog).
 On the test device that archive is from 1.0.8, so `/opt` would go back to 1.0.8, not 1.2 (`../FIRMWARE.md`, "Flash layout").
 
+## Serial-console root password
+`install` (both the USB package and `setup.sh install`) also sets root's password back to the
+original **`fiona`**, so you can log in on the serial console (`../FIRMWARE.md`, "Serial console")
+without cracking the per-device `fionaNNNN`. `uninstall` restores whatever root's line was before.
+
+Why this is needed: on first boot Amazon's `/etc/rc.d/rcS.d/S15rpinit` (an obfuscated init script)
+derives `fiona` + 4 hex from the MD5 of the serial (`/proc/usid`), sets it as root's password, then
+zeroes and deletes itself. It is run-once, so once it is gone nothing re-randomises the password —
+writing root's line once is enough, and it survives reboots (but not a factory reset, which
+repopulates `/opt` *and* restores `S15rpinit`). `/etc` is a symlink to the writable `/opt/etc`, so
+the update script, which already runs as root, can edit `/etc/shadow` directly.
+
+`setup.sh` writes the exact line from the factory `/usr/default/opt.tar.gz`,
+`root:$1$$QX/yqQDz/agb5VpB/24HY.:...` — verified as `crypt("fiona", "$1$$")`. This is igorsk's
+"replace the shadow file with the original" fix; the files his blog linked (`kindle_update_maker`)
+404 now, but the original hash is in the firmware itself, so they aren't needed. It saves the prior
+root line to `/etc/shadow.k1save` first, and `uninstall` puts it back and removes the save file.
+
+Note: this sets root's password to `fiona`. On a K1 that is not a meaningful exposure — there is no
+working radio (the EV-DO modem died with 2G/3G), and serial access already requires physically wiring
+a 3.3 V TTL adapter to the board, at which point `/etc/shadow` is readable anyway. To use a passphrase
+of your own instead, replace `FIONA_LINE` in `kindle/setup.sh` with a `$1$`-hashed line and rebuild.
+
 ## Files
 | | |
 |---|---|

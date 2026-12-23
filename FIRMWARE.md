@@ -1,7 +1,7 @@
 # Kindle 1 ("Fiona") — firmware & platform reference
 
 Facts about the first-generation Kindle needed to understand its firmware and build software
-for it. (No device-unlocking material here — just the platform.)
+for it. (No serial numbers, certificates or other per-device secrets here — just the platform.)
 
 ## Hardware
 
@@ -67,6 +67,13 @@ running programs. (Console settings only; no login details.)
 - `/dev/tts/2` = `ttyS2` = the PXA255 **STUART** (MMIO `0x40700000`, irq 13).
 - Physical: 20-pin, 0.5 mm-pitch ZIF FFC socket. **Pin 12 = TX, Pin 11 = RX, GND on pins 3/7/10.**
 - **3.3 V TTL** — not RS-232, not 5 V, and not the 1.8 V that later Kindles use.
+
+Root login: on first boot the init script `/etc/rc.d/rcS.d/S15rpinit` (ROT47-obfuscated) runs
+`cat /proc/usid | md5sum`, sets root's password to `fiona` + the 4 hex at offset 8 of that MD5,
+then zeroes and deletes itself — so the shipped password is a per-device `fionaNNNN`, set once.
+The factory `/usr/default/opt.tar.gz` ships `/etc/shadow` with the plain `fiona` hash
+(`$1$$QX/yqQDz/agb5VpB/24HY.`) before `S15rpinit` rewrites it. `launcher/` can restore that
+original on install (`launcher/README.md`, "Serial-console root password").
 
 ## USB networking: not in the stock firmware
 

@@ -12,12 +12,17 @@ want() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1"; echo "  g
 delta() { diff -rq "$FW/opt/amazon/ebook" "$W/$1/opt/amazon/ebook" | sed "s|$W/$1||g; s|$FW||g" | sort | tr '\n' ';'; }
 s="sh /mnt/us/launcher/setup.sh"
 J="Only in /opt/amazon/ebook/booklet: K1Launcher.jar;"
+FIONA='$1$$QX/yqQDz/agb5VpB/24HY.'   # md5 crypt of "fiona"
+rootpw() { grep '^root:' "$W/$1/opt/etc/shadow" 2>/dev/null | cut -d: -f2; }
 a() { fresh a
   want check "$(kindle a "$s check" | tail -1)" "All good. Nothing was changed."; want "check changes nothing" "$(delta a)" ""
   want "uninstall when not installed refused" "$(kindle a "$s uninstall" | cut -c1-8)" "STOPPED:"
   want install "$(kindle a "$s install" | tail -1)" "Installed. Reboot to use it."; want "only adds one file" "$(delta a)" "$J"
+  want "install sets the fiona password" "$(rootpw a)" "$FIONA"
   want "install again (upgrade)" "$(kindle a "$s install" | tail -1)" "Installed. Reboot to use it."
-  want uninstall "$(kindle a "$s uninstall" | tail -1)" "Uninstalled. Reboot to finish."; want "stock again" "$(delta a)" ""; }
+  want "upgrade keeps the fiona password" "$(rootpw a)" "$FIONA"
+  want uninstall "$(kindle a "$s uninstall" | tail -1)" "Uninstalled. Reboot to finish."; want "stock again" "$(delta a)" ""
+  want "uninstall clears the password" "$(rootpw a)" ""; }
 b() { fresh b; echo x >> "$W/b/opt/amazon/ebook/booklet/Home.jar"; B=$(delta b)
   want "other firmware refused" "$(kindle b "$s install" | tail -1 | cut -c1-8)" "STOPPED:"; want "and untouched" "$(delta b)" "$B"; }
 c() { fresh c; O=$(kindle c "$s try; ls /opt/amazon/ebook/booklet; $s install")
@@ -37,10 +42,12 @@ usb() { US=us_$1; rm -rf "$W/$US"; mkdir "$W/$US"; cp "$L"/kindle/Update_*.bin "
 files() { (cd "$W/$US"; find . -type f | sort | tr '\n' ' '); }
 e() { fresh e; usb e; mkdir -p "$W/$US/homebrew/Mine"; echo mine > "$W/$US/homebrew/Mine/start.sh"; head -c 3 /dev/zero > "$W/e/opt/amazon/ebook/homebrew-starts"
   want "package installs" "$(kindle e "${up}_install.bin $q")" 0; want "package adds one file to the system" "$(delta e)" "$J"
+  want "package sets the fiona password" "$(rootpw e)" "$FIONA"
   want "and these to the drive" "$(files)" "./Update_homebrew_uninstall.bin ./homebrew-install.txt ./homebrew/Mine/start.sh ./homebrew/k1screen ./homebrew/launch.sh "
   want "drive files are right" "$(cmp "$L/kindle/homebrew/launch.sh" "$W/$US/homebrew/launch.sh" 2>&1; cmp "$L/kindle/homebrew/k1screen" "$W/$US/homebrew/k1screen" 2>&1)" ""
   want "the user is told" "$(tail -1 "$W/$US/homebrew-install.txt")" "The homebrew launcher is installed: Home > Menu > Homebrew."
   want "package uninstalls" "$(kindle e "${up}_uninstall.bin $q")" 0; want "stock again" "$(delta e)" ""
+  want "uninstall clears the password" "$(rootpw e)" ""
   want "programs are kept" "$(files)" "./homebrew-install.txt ./homebrew/Mine/start.sh ./homebrew/k1screen ./homebrew/launch.sh "; }
 f() { fresh f; usb f; echo x >> "$W/f/opt/amazon/ebook/booklet/Home.jar"; B=$(delta f)
   want "package refuses other firmware" "$(kindle f "${up}_install.bin $q")" 1; want "and leaves it untouched" "$(delta f)" "$B"

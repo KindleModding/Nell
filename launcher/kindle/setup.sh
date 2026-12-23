@@ -13,8 +13,31 @@ STARTS=$EB/homebrew-starts  # the launcher's count of startups that failed
 BK=$EB/homebrew-backup      # made by the first version, which did replace two files
 TRY=/tmp/k1try
 PREFS=prefs/com.amazon.ebook.booklet.home/com.amazon.ebook.booklet.home.prefs.default
+SHADOW=${K1_SHADOW:-/etc/shadow}  # /etc is a symlink to the writable /opt/etc
+SHBK=$SHADOW.k1save               # root's line as it was before we touched it
+# The original Kindle 1 root password, "fiona" (MD5 crypt, empty salt). Restores plain
+# serial-console login instead of the per-device "fionaNNNN" that the factory S15rpinit
+# script derives from the serial number on first boot. Single-quoted: $1$$ is literal.
+FIONA_LINE='root:$1$$QX/yqQDz/agb5VpB/24HY.:10933:0:99999:7:::'
 
 die() { echo "STOPPED: $1"; exit 1; }
+
+set_fiona_pw() { # set root's password to "fiona", saving the current root line once
+    [ -f $SHBK ] || grep '^root:' $SHADOW 2>/dev/null > $SHBK   # empty file if there was none
+    { echo "$FIONA_LINE"; grep -v '^root:' $SHADOW 2>/dev/null; } > $SHADOW.k1new
+    mv $SHADOW.k1new $SHADOW || { rm -f $SHADOW.k1new; return 1; }
+    chmod 600 $SHADOW 2>/dev/null
+    echo "Root password set to \"fiona\" for serial-console login."
+}
+
+restore_shadow() { # undo set_fiona_pw: put root's line back the way it was
+    [ -f $SHBK ] || return 0
+    if [ -s $SHBK ]; then { cat $SHBK; grep -v '^root:' $SHADOW 2>/dev/null; } > $SHADOW.k1new
+    else grep -v '^root:' $SHADOW 2>/dev/null > $SHADOW.k1new; fi
+    mv $SHADOW.k1new $SHADOW && chmod 600 $SHADOW 2>/dev/null
+    rm -f $SHBK
+    echo "Restored root's password to what it was before the launcher was installed."
+}
 
 same() { # MD5 FILE
     set -- $1 `md5sum "$2" 2>/dev/null`
@@ -75,15 +98,17 @@ install)
     rm -f $STARTS
     cp $HERE/K1Launcher.jar $JAR.new && cmp $HERE/K1Launcher.jar $JAR.new && mv $JAR.new $JAR \
         || { rm -f $JAR.new; die "copy failed (is /opt full?)"; }
+    set_fiona_pw || die "the launcher is installed, but setting the root password failed"
     sync
     echo "Installed. Reboot to use it."
     ;;
 uninstall)
     [ -d $TRY ] && die "'try' is active; reboot first"
-    if old; then undo_old
+    if old; then undo_old; restore_shadow
     else
         [ -f $JAR ] || die "it is not installed"
         rm $JAR; rm -f $STARTS
+        restore_shadow
         sync
     fi
     echo "Uninstalled. Reboot to finish."
