@@ -1,6 +1,6 @@
 /* Doom on the Kindle 1: e-ink output, keyboard and clock for doomgeneric.
  *
- * Doom draws 320x200 in 256 colours, shown here as 600x450 (4:3, as on a CRT) in
+ * Doom draws 320x200 in 256 colors, shown here as 600x450 (4:3, as on a CRT) in
  * pure black and white, since gray doubles the update time.
  *
  * Fast (partial) e-ink updates leave ghosts, and only a slow full refresh removes

@@ -1,4 +1,4 @@
-/* The unchanged grid.c, but the centre of a tile is computed only once per shape. It takes this
+/* The unchanged grid.c, but the center of a tile is computed only once per shape. It takes this
  * processor, without floating point, a tenth of a second, and large grids have hundreds of tiles. */
 #define grid_find_incentre slow_find_incentre
 #include "grid.c"

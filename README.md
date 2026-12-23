@@ -18,14 +18,14 @@ book who gets the Primer, an interactive book that can do rather more than show 
 4. When Home is back, Menu has a new entry, **Homebrew**. The result is also in `homebrew-install.txt` on the drive.
 5. Download programs from the table, and unzip them onto the Kindle drive. Each zip has the folders it needs.
 
-Tried on a real Kindle with 1.2. On 1.2.1 it has only been tested in a simulator.
+Nell has been used on a real Kindle with 1.2. With 1.2.1 it has only been tested in a simulator.
 
 **Good to know**
 - The installer changes the root password to **`fiona`**, as it was before Amazon's first-boot script changed it. It is needed
   only for ssh and the serial console. Uninstalling puts the old one back.
 - Apart from that password, nothing of Amazon's is changed, and the firmware version stays the same.
-- This is a hobby project without any warranty. `launcher/README.md` lists the [ways to recover](launcher/README.md) a Kindle
-  that doesn't start; not all of them have been tried.
+- This is a hobby project without any warranty. If your Kindle doesn't start any more, there are
+  [ways to recover](launcher/README.md#if-something-goes-wrong), but not all of them have been tried.
 
 **To remove it**, do steps 2 and 3 with [Update_homebrew_uninstall.bin](../../releases/latest/download/Update_homebrew_uninstall.bin).
 Don't put both files on the drive at once. Programs stay in the `homebrew` folder; delete them there.
@@ -62,21 +62,41 @@ A program is a folder in `homebrew` with a `start.sh`; see [launcher/README.md](
 
 Some builds and tests need the Kindle's own firmware, unpacked in `extracted/`. It is Amazon's and not included.
 
-## Licences
+## Credits
+
+Nell builds on what others found out about this Kindle and wrote down:
+
+- **Igor Skochinsky**, on his blog *Reversing Everything*, took the first Kindle apart within weeks of its release. His series "Hacking the Kindle"
+  ([part 1: console](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-1-getting-console.html),
+  [part 2: bootloader and updates](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-2-bootloader-and.html),
+  [part 3: root shell and runtime system](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-3-root-shell-and.html)) is where the serial
+  console's pins, the service menu, and the idea of restoring the original root password come from.
+- **DairyKnight**, on the MobileRead forums, described [how Amazon's booklets work](https://www.mobileread.com/forums/showthread.php?t=59828) and
+  suggested [using one as a launcher](https://www.mobileread.com/forums/showthread.php?t=51860).
+- **TadW**, also on MobileRead, collected the [links to Amazon's published source code](https://www.mobileread.com/forums/showthread.php?t=39776). The USB Network module
+  is built with the compiler and kernel source found there.
+- **The MobileRead Wiki** ([hardware](https://wiki.mobileread.com/wiki/Kindle_Hardware_Index), [firmware](https://wiki.mobileread.com/wiki/Kindle_Firmware)) and the
+  [Kindle Modding Wiki](https://kindlemodding.org/), for hardware and firmware details.
+- **yifanlu and NiLuJe**, for [KindleTool](https://github.com/NiLuJe/KindleTool), which makes the installer packages.
+- **David Brownell**, whose USB gadget drivers for Linux the USB Network module is modeled on.
+
+The programs, libraries and fonts are listed under Licenses and on each program's page.
+
+## Licenses
 
 Copyright (c) 2026 sparklerfish for the code written for Nell:
 
-| Code | Licence |
+| Code | License |
 |---|---|
 | Everything not listed below | GPL, version 2 or later ([LICENSE](LICENSE)) |
 | The USB Network kernel module (`apps/usbnet/port/k1ether.c`, `apps/usbnet/module/`, and the simulator `k1sim*`) | GPL, version 2 only, like the Linux kernel |
 | `lib/` and the small font (`apps/nethack/port/smallfont.c`, `genmapfont.py`) | MIT ([lib/LICENSE](lib/LICENSE)) |
 | The rest of the NetHack port (`apps/nethack/`) | NetHack General Public License ([text](apps/nethack/kindle/NetHack/license)), as NetHack requires |
 
-Other people's work keeps its own licence:
+Other people's work keeps its own license:
 - The programs in `apps/*/upstream/`, and the changes to them in the patches. The texts are in each program's folder and zip.
 - uClibc-ng (`toolchain/uclibc-*`): LGPL 2.1. gcc's floating-point routines (`toolchain/gcc-softfloat/`): GPL 3 with the GCC Runtime Library Exception.
-- The DejaVu fonts, drawn into the font files: [their licence](lib/DejaVu-LICENSE.txt). `lib/font8x8_basic.h` is in the public domain.
+- The DejaVu fonts, drawn into the font files: [their license](lib/DejaVu-LICENSE.txt). `lib/font8x8_basic.h` is in the public domain.
 - `doom1.wad` is id Software's shareware file: it may be given away free of charge, but not sold or changed.
 
 Nell isn't connected with Amazon. Kindle is Amazon's trademark.

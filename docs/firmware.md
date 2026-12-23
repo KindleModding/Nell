@@ -32,9 +32,10 @@ Reference notes: hardware, flash layout, serial console, USB, updates. To build 
 
 ## Flash layout
 
-Read from the test device (`/proc/rfs/bmlio`): Samsung OneNAND 256 MB at physical address 0, 128 KB blocks.
+From `/proc/rfs/bmlio` on one Kindle: Samsung OneNAND, 256 MB at physical address 0, in blocks of 128 KB. The last column is what this Kindle has
+in each area. It has a 1.0.8 base system with Amazon's 1.2 update on top.
 
-| Area | Position | Blocks | Contents | On the test device |
+| Area | Position | Blocks | Contents | Version |
 |---|---|---|---|---|
 | 1 | `0x00000000` | 12 | U-Boot 1.1.2, several copies | Mar 30 2008 |
 | 2 | `0x00180000` | 12 | main kernel | 1.2 |
@@ -47,9 +48,8 @@ Read from the test device (`/proc/rfs/bmlio`): Samsung OneNAND 256 MB at physica
 | 9 | `0x03a00000` | 1536 | `/mnt/us` (vfat on STL) | |
 | 10 | `0x0fa00000` | 2 | U-Boot environment | |
 
-- The test device is a **1.0.8 base with the 1.2 update on top**, so `extracted/fw/rootfs` (full 1.2 image) is not
-  exactly what it runs: busybox, uClibc, libm, libgcc_s, libtag and pppd differ. uClibc, libm and libgcc_s
-  differ by only 2 bytes each.
+- So **the 1.2 update seems to replace only the main kernel and `/opt`**, and the root filesystem stays at the old version. The 1.0.8 one differs from the one in the full 1.2
+  image in busybox, uClibc, libm, libgcc_s, libtag and pppd.
 - Only nodes 6-9 and 11-16 exist in `/dev/bml0`. For others: `mknod /tmp/bmlN b 137 N`, then read with `dd`.
   Never write to these.
 - The serial number is in the flash chip's OTP area. U-Boot passes it to Linux in an ATAG (`/proc/usid`).
@@ -71,10 +71,10 @@ Root login: on first boot the init script `/etc/rc.d/rcS.d/S15rpinit` (ROT47-obf
 `cat /proc/usid | md5sum`, sets root's password to `fiona` + the 4 hex at offset 8 of that MD5,
 then zeroes and deletes itself — so the shipped password is a per-device `fionaNNNN`, set once.
 The factory `/usr/default/opt.tar.gz` ships `/etc/shadow` with the plain `fiona` hash
-(`$1$$QX/yqQDz/agb5VpB/24HY.`) before `S15rpinit` rewrites it. `launcher/` can restore that
-original on install (`launcher/README.md`, "Serial-console root password").
+(`$1$$QX/yqQDz/agb5VpB/24HY.`) before `S15rpinit` rewrites it. Nell's installer puts that
+original back ([launcher/README.md](../launcher/README.md#the-root-password)).
 
-## USB networking: not in the stock firmware, added by `apps/usbnet/`
+## USB
 
 - `modprobe.conf` aliases `usb0 → g_ether`, but **`g_ether.ko` is not shipped**.
 - Only USB gadget modules present: `g_file_storage.ko`, `g_zero.ko`, `pdc.ko` (the ISP1761 controller driver).
@@ -95,10 +95,10 @@ original on install (`launcher/README.md`, "Serial-console root password").
   that KindleTool listed, as root. Working example: `launcher/update/`.
 - `update*.bin` of type `FB01` is a full image, flashed by the recovery system ("Firmware update" in the
   service menu: hold Home while resetting). Exactly one may be on the drive. For 1.2:
-  `extracted/update-016-KU3-029987.bin`, md5 `f9065e4265ca976afb28414d91b392fe`. Not tried.
+  `update-016-KU3-029987.bin`, md5 `f9065e4265ca976afb28414d91b392fe`. Not tried.
 - Factory reset rebuilds `/opt` from `/usr/default/opt.tar.gz`. Not tried. It may change the root password.
-  On the test device that archive is from **1.0.8** (see "Flash layout"), so a reset should leave a 1.0.8
-  `/opt` with the 1.2 kernel, and the launcher packages, which need 1.2, would be refused.
+  That archive is part of the root filesystem, so on a Kindle that was updated from 1.0.8 (see "Flash layout") a reset should leave a 1.0.8
+  `/opt` with the 1.2 kernel. Nell's packages would then be refused until the 1.2 update is installed again.
 - While USB is connected `/mnt/us` is unmounted; writing there says "Read-only file system".
 
 ## Key files in the unpacked firmware

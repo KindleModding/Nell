@@ -1,4 +1,4 @@
-/* What uClibc's own build would define for its maths functions */
+/* What uClibc's own build would define for its math functions */
 #ifndef MATHCONF_H
 #define MATHCONF_H
 #include <features.h>

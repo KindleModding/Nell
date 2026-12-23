@@ -30,7 +30,7 @@ int __modsi3(int n, int d)
     return n < 0 ? 0u - r : r;
 }
 
-/* two maths functions that uClibc only makes with options we don't use */
+/* two math functions that uClibc only makes with options we don't use */
 double scalbln(double, long), sqrt(double);
 double scalbn(double x, int n) { return scalbln(x, n); }
 float sqrtf(float x) { return (float)sqrt(x); }

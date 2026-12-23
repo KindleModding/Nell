@@ -380,7 +380,7 @@ static void draw_game(void)
         w = h = midend_tilesize(me) / 3 | 1;
         x -= w / 2; y -= w / 2;
     } else if (!midend_get_cursor_location(me, &x, &y, &w, &h)) w = 0;
-    else if (!strcmp(E->id, "mines")) { x -= w / 2; y -= h / 2; }    /* that one gives the centre */
+    else if (!strcmp(E->id, "mines")) { x -= w / 2; y -= h / 2; }    /* that one gives the center */
     if (!strcmp(E->id, "slant")) { i = w * 27 / 100; x += i; y += i; w -= 2 * i; h -= 2 * i; }   /* numbers sit on the corners */
     if (w > 0) for (i = -1; i < 4; i++) {       /* frame: white, then black, then white */
         int c = i < 0 || i == 3 ? WHITE : BLACK, a = x0 + x - i, b = y0 + y - i, ww = w + 2 * i, hh = h + 2 * i;
@@ -633,7 +633,7 @@ static void play(const struct entry *entry)
     write_file("last", "txt", fill_last);
     me = midend_new(NULL, E->g, &k1_drawing, NULL);
     rgb = midend_colours(me, &n);
-    set_colours(rgb, n, E->inks);
+    set_colors(rgb, n, E->inks);
     sfree(rgb);
     *status_text = 0; spot = -1; dirty = 0; want_clean = 1;
     if ((f = fopen(file_name(E->id, "cfg"), "rb"))) {
@@ -689,7 +689,7 @@ static int check(const char *id, int from, int step)
     fb_open_offline();
     for (E = entries; strcmp(E->id, id); E++) ;
     me = midend_new(NULL, E->g, &k1_drawing, NULL);
-    rgb = midend_colours(me, &n); set_colours(rgb, n, E->inks); sfree(rgb);
+    rgb = midend_colours(me, &n); set_colors(rgb, n, E->inks); sfree(rgb);
     flatten(midend_get_presets(me, &limit), 0);
     for (i = from; i < n_flat; i += step) {
         struct mem a = { 0 }, b = { 0 };

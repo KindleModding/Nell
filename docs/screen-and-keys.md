@@ -1,7 +1,7 @@
 # Screen, keyboard and sound, for native programs
 
-Worked out from disassembly of `einkfb.ko` and the kernel, then checked on the device
-(2026-12-21) unless marked otherwise. Working code: `lib/k1fb.c`, `lib/k1key.c`.
+How native programs use the first Kindle's display, keyboard and speaker. This was worked out by disassembling the display driver (`einkfb.ko`)
+and the kernel, and checked on a real Kindle unless marked otherwise. Working code: `lib/k1fb.c`, `lib/k1key.c`.
 Start a new program from `lib/fbhello.c` or `lib/room.c`, and add it to `lib/build.sh`.
 
 ## Screen
@@ -11,10 +11,8 @@ Start a new program from `lib/fbhello.c` or `lib/room.c`, and add it to `lib/bui
 - `0x46DB` UPDATE_DISPLAY: arg 0 = changed parts, 1 = full refresh.
 - `0x46DD` UPDATE_PARTIAL: `{x1, y1, x2, y2, which_fx = -1, buffer = NULL}`; x1 and the width
   must be multiples of 8, x2/y2 are exclusive.
-- Let y1/y2 reach some rows past the change, ideally to multiples of 8. When Frotz's area ended right
-  at a letter's last row, letters lost their bottoms on the device. The driver sends all rows (checked in
-  its code), so the display controller is suspected, not proven.
-  With the extra rows, letters are complete on the device.
+- Let y1/y2 reach some rows past the change, ideally to multiples of 8. If the area ends right at a letter's last row, the bottom of
+  the letter can be missing on the screen. The driver sends all rows, so the cause is probably in the display controller.
 - Others, from disassembly only: 0x46DC splash, 0x46DE async update, 0x46E1 clear,
   0x46E4 fx, 0x46E6 auto power.
 - Updates are silently ignored while the device is asleep.
@@ -35,38 +33,32 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
 - All readers share one 2048-byte queue, so the stock interface (`cvm`) steals keys unless
   paused. Events queue up during screen updates. Back can bounce (16 ms).
 - Codes: Next page right 124, left 104; Previous page 109; Back 91; Backspace 14; Enter 28;
-  Alt 56; Shift 42; AA 90; period 52; Space 57; scroll wheel click 92; letters and digits as
+  Alt 56; Shift 42; Aa 90; Symbol 95; period 52; Space 57; scroll wheel up 122, down 123, click 92; letters and digits as
   in Linux `input.h`.
-- Wheel up 122 and down 123, Symbol 95, and AA 90 work on the device (Frotz).
-- More codes, from the stock interface's own table in `libmicrowindowsawt.so` (data at 0x1c2bc:
-  Java key, character, code), not all tried on the device: wheel up 122, down 123, `/` 53, `@` 94,
-  Symbol 95, Home 98, Search 127, volume 114 and 115. 122 did show up twice in an early key test.
+- From the table in Amazon's `libmicrowindowsawt.so` (data at 0x1c2bc), not all tried: `/` 53, `@` 94, Home 98,
+  Search 127, volume 114 and 115.
 - `k1key.c`: `key_wait()` gives one event at a time, `key_char()` the character on a key.
 
 ## Text
 - `k1text.c` draws DejaVu Serif and Sans Mono (3 sizes, bold, italic), black and white only.
   `genfont.py` makes `fonts.c`. `apps/frotz/port/kindle.c` shows how to use it with few screen updates;
-  `apps/nethack/port/wink1.c` adds menus, message area and map. Both were good on the device: let text fill
-  downwards instead of scrolling, mark a choice with a small arrow, refresh fully around menus.
+  `apps/nethack/port/wink1.c` adds menus, message area and map. What reads well on e-ink: let text fill
+  downwards instead of scrolling, mark a choice with a small arrow, and do a full refresh when a menu opens or closes.
 
 ## Sound
 - `/dev/sound/dsp` is an ordinary OSS device: set 16 bits, stereo and 44100 Hz, write samples, then SYNC.
-  `play_beep()` in `apps/terminal/port/term.c` works on the device. Volume is the Kindle's own.
-- The mixer switches "Left Mixer" and "Right Mixer" can mute it (`amixer sget 'Left Mixer'`). They were on in
-  the one check made, with no music playing.
+  See `play_beep()` in `apps/terminal/port/term.c`. The volume is the Kindle's own.
+- The mixer switches "Left Mixer" and "Right Mixer" can mute it (`amixer sget 'Left Mixer'`). Check them if you hear nothing.
 
 ## Running programs
-- `sh run.sh PROG` pauses `cvm` with SIGSTOP and always resumes it. If it is ever left
-  paused: `killall -CONT cvm`.
-- Don't use Ctrl-C or `framework stop` around screen updates. The driver locked up once
-  ("Eink semaphore issue in wait_for_ack_irq") and needed a reboot. Cause suspected
-  (interrupted or competing updates), not proven.
-- New programs twice segfaulted on their first run, then worked unchanged. Unsolved; a
-  kernel cache problem is suspected. `run.sh` pre-reads the file as an unproven workaround.
+- The Kindle's own interface, the process `cvm`, has to be paused while a program uses the screen and keyboard. Nell's launcher does that. On a
+  console, `sh run.sh PROG` (`lib/run.sh`) does the same. If `cvm` is ever left paused: `killall -CONT cvm`.
+- Don't use Ctrl-C or `framework stop` around screen updates. The display driver can lock up
+  ("Eink semaphore issue in wait_for_ack_irq" in `dmesg`) until a reboot, probably from interrupted or competing updates.
+- Rarely, a newly copied program crashes with a segmentation fault on its first run and works from then on. The cause is unknown, possibly
+  a cache problem in the kernel. The `start.sh` scripts here read the program once before starting it (`cat PROG > /dev/null`), which may help.
 - About 38 MB of memory is free with the stock interface loaded. There is no swap.
 - The shell is BusyBox 1.01: no `grep -E`.
-
-- To start programs from the Kindle's own menu instead of the console, see `launcher/README.md`.
 
 ## Library traps
 - Our uClibc uses time64 calls the 2.6.10 kernel lacks: `gettimeofday()` (403) and `sleep()`
@@ -80,8 +72,8 @@ fine dots are hard to read over ghosts, and a full refresh clears them.
 - Programs whose data files are raw C structures (NetHack's levels) need their data tools built for ARM
   too, run under qemu: this ABI pads structures differently.
 - `/mnt/us` is FAT: no hard links, and names ignore case.
-- There is no libm, and integer division is slow. `apps/puzzles/build.sh` shows how to compile the maths functions
-  from uClibc's source, and `apps/puzzles/port/armlib.c` has a much faster division; both checked against the PC.
+- There is no libm, and integer division is slow. `apps/puzzles/build.sh` shows how to compile the math functions
+  from uClibc's source, and `apps/puzzles/port/armlib.c` has a much faster division; both give the same results as on a PC.
 - `qsort()` orders equal entries differently from the PC's, so results can differ without being wrong.
 
 ## Testing without the device

@@ -534,7 +534,7 @@ static int tabular(const char *s)           /* columns made with spaces need a f
 }
 
 /* Show a page at a time. how = PICK_NONE, PICK_ONE, PICK_ANY. start = line of the arrow, or -1.
- * Returns -1 if cancelled, else 0; selections are left in the lines. */
+ * Returns -1 if canceled, else 0; selections are left in the lines. */
 static int run_page(struct win *w, int how, int start)
 {
     int top = w->title && *w->title ? 1 : 0, per = (FB_H - 24) / LH - top - 1, page = 0, pages, cur = -1;
@@ -683,7 +683,7 @@ static const struct { int key; const char *ext, *what; } commands[] = {
     { '#', "pray", "Pray" },
     { 0, 0, "Use things" },
     { 'e', 0, "Eat" }, { 'q', 0, "Drink" }, { 'r', 0, "Read" }, { 'a', 0, "Apply a tool" },
-    { 'W', 0, "Wear armour" }, { 'T', 0, "Take armour off" }, { 'P', 0, "Put on a ring or amulet" },
+    { 'W', 0, "Wear armor" }, { 'T', 0, "Take armor off" }, { 'P', 0, "Put on a ring or amulet" },
     { 'R', 0, "Remove a ring or amulet" }, { 'd', 0, "Drop" }, { 'D', 0, "Drop several" }, { 'E', 0, "Engrave" },
     { '#', "loot", "Open a box here" }, { '#', "force", "Force a lock" }, { '#', "dip", "Dip something" },
     { '#', "untrap", "Disarm a trap" }, { '#', "name", "Name things" },

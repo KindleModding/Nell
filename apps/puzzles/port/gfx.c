@@ -9,7 +9,7 @@ struct blitter { int w, h, x, y; unsigned char *p; };
 enum { INK_BLACK = 254, INK_WHITE = 255 };
 static unsigned char canvas[CANVAS_H][CANVAS_W];
 static int cx0, cy0, cx1 = CANVAS_W, cy1 = CANVAS_H;    /* clipping */
-static unsigned char fill[256][8];                      /* 8x8 pattern of each colour */
+static unsigned char fill[256][8];                      /* 8x8 pattern of each color */
 static char text_ink[256], line_ink[256];
 char status_text[200];
 
@@ -36,7 +36,7 @@ static void set_fill(int i, char c)
         if (patterns[k].c == c) memcpy(fill[i], patterns[k].p, 8);
 }
 
-void set_colours(const float *rgb, int n, const char *inks)
+void set_colors(const float *rgb, int n, const char *inks)
 {
     int i;
 
@@ -89,50 +89,50 @@ static void dot(int x, int y, int v)
     if (x >= cx0 && x < cx1 && y >= cy0 && y < cy1) canvas[y][x] = v;
 }
 
-static void line_dot(int x, int y, int colour, int along)
+static void line_dot(int x, int y, int color, int along)
 {
-    char l = line_ink[colour];
+    char l = line_ink[color];
     if (l == 'B') { dot(x, y, INK_BLACK); dot(x + 1, y, INK_BLACK); dot(x - 1, y, INK_BLACK); }
     else if (l != 'd') dot(x, y, l == 'w' ? INK_WHITE : INK_BLACK);
     else dot(x, y, along & 2 ? INK_BLACK : INK_WHITE);
 }
 
-static void d_rect(drawing *dr, int x, int y, int w, int h, int colour)
+static void d_rect(drawing *dr, int x, int y, int w, int h, int color)
 {
     int i, j;
 
     if (w <= 2 || h <= 2) {             /* a line, really */
-        for (j = 0; j < h; j++) for (i = 0; i < w; i++) line_dot(x + i, y + j, colour, w > h ? x + i : y + j);
+        for (j = 0; j < h; j++) for (i = 0; i < w; i++) line_dot(x + i, y + j, color, w > h ? x + i : y + j);
         return;
     }
     if (x < cx0) { w -= cx0 - x; x = cx0; }
     if (y < cy0) { h -= cy0 - y; y = cy0; }
     if (x + w > cx1) w = cx1 - x;
     if (y + h > cy1) h = cy1 - y;
-    if (w > 0) for (j = 0; j < h; j++) memset(&canvas[y + j][x], colour, w);
+    if (w > 0) for (j = 0; j < h; j++) memset(&canvas[y + j][x], color, w);
 }
 
-static void d_line(drawing *dr, int x1, int y1, int x2, int y2, int colour)
+static void d_line(drawing *dr, int x1, int y1, int x2, int y2, int color)
 {
     int dx = abs(x2 - x1), dy = abs(y2 - y1), sx = x1 < x2 ? 1 : -1, sy = y1 < y2 ? 1 : -1, e = dx - dy, n;
 
     for (n = 0; n <= 4000; n++) {
         int e2 = 2 * e;
-        line_dot(x1, y1, colour, dx > dy ? x1 : y1);
+        line_dot(x1, y1, color, dx > dy ? x1 : y1);
         if (x1 == x2 && y1 == y2) break;
         if (e2 > -dy) { e -= dy; x1 += sx; }
         if (e2 < dx) { e += dx; y1 += sy; }
     }
 }
 
-static void d_polygon(drawing *dr, const int *c, int n, int fillcolour, int outline)
+static void d_polygon(drawing *dr, const int *c, int n, int fillcolor, int outline)
 {
     int y, i, k, m, lo = c[1], hi = c[1], xs[64];
 
     for (i = 1; i < n; i++) { if (c[2 * i + 1] < lo) lo = c[2 * i + 1]; if (c[2 * i + 1] > hi) hi = c[2 * i + 1]; }
     if (lo < cy0) lo = cy0;
     if (hi >= cy1) hi = cy1 - 1;
-    if (fillcolour >= 0) for (y = lo; y <= hi; y++) {
+    if (fillcolor >= 0) for (y = lo; y <= hi; y++) {
         for (i = m = 0; i < n; i++) {
             int xa = c[2 * i], ya = c[2 * i + 1], xb = c[2 * ((i + 1) % n)], yb = c[2 * ((i + 1) % n) + 1], x;
             if ((ya <= y) == (yb <= y) || m == 64) continue;
@@ -140,22 +140,22 @@ static void d_polygon(drawing *dr, const int *c, int n, int fillcolour, int outl
             for (k = m++; k > 0 && xs[k - 1] > x; k--) xs[k] = xs[k - 1];
             xs[k] = x;
         }
-        for (i = 0; i + 1 < m; i += 2) for (k = xs[i] < 0 ? 0 : xs[i]; k <= xs[i + 1] && k < cx1; k++) dot(k, y, fillcolour);
+        for (i = 0; i + 1 < m; i += 2) for (k = xs[i] < 0 ? 0 : xs[i]; k <= xs[i + 1] && k < cx1; k++) dot(k, y, fillcolor);
     }
     if (outline >= 0) for (i = 0; i < n; i++)
         d_line(dr, c[2 * i], c[2 * i + 1], c[2 * ((i + 1) % n)], c[2 * ((i + 1) % n) + 1], outline);
 }
 
-static void d_circle(drawing *dr, int cx, int cy, int r, int fillcolour, int outline)
+static void d_circle(drawing *dr, int cx, int cy, int r, int fillcolor, int outline)
 {
     int x, y, d;
 
     for (y = -r; y <= r; y++) for (x = -r; x <= r; x++) {
         d = 4 * (x * x + y * y);
         if (d > (2 * r + 1) * (2 * r + 1)) continue;
-        if (r && d > (fillcolour < 0 /* a ring alone marks a choice: bold */ && r > 6 ? (2 * r - 6) * (2 * r - 6) : (2 * r - 1) * (2 * r - 1))) {
+        if (r && d > (fillcolor < 0 /* a ring alone marks a choice: bold */ && r > 6 ? (2 * r - 6) * (2 * r - 6) : (2 * r - 1) * (2 * r - 1))) {
             if (outline >= 0) line_dot(cx + x, cy + y, outline, x + y);
-        } else if (fillcolour >= 0) dot(cx + x, cy + y, fillcolour);
+        } else if (fillcolor >= 0) dot(cx + x, cy + y, fillcolor);
     }
 }
 
@@ -169,12 +169,12 @@ static int next_char(const char **s)            /* UTF-8, as far as the fonts go
     return c;
 }
 
-static void d_text(drawing *dr, int x, int y, int fonttype, int size, int align, int colour, const char *text)
+static void d_text(drawing *dr, int x, int y, int fonttype, int size, int align, int color, const char *text)
 {
     const struct cluefont *k = clue_fonts;
     const struct font *f;
     const char *s;
-    char ink = text_ink[colour];
+    char ink = text_ink[color];
     int w = 0, i, j, c, v = ink == 'w' || ink == 'e' ? INK_WHITE : INK_BLACK;
 
     while (k[1].px && k[1].px <= size) k++;

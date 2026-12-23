@@ -17,7 +17,7 @@ CORE="combi divvy draw-poly drawing dsf findloop latin laydomino loopgen malloc 
 LIST=""
 for f in $CORE $(echo "$GAMES" | grep -vE '^(loopy|mines)$'); do LIST="$LIST $SRC/$f.c"; done
 LIST="$LIST $(ls "$HERE"/port/*.c | grep -v /armlib.c) $FB/k1fb.c $FB/k1key.c $FB/k1text.c $FB/fonts.c $FB/fault.c"
-# Our C library has no maths part: take the few functions needed from its source.
+# Our C library has no math part: take the few functions needed from its source.
 MATH="e_acos e_atan2 e_log10 e_log e_pow e_sqrt e_rem_pio2 k_cos k_sin k_tan k_rem_pio2 s_atan s_ceil s_cos s_fabs s_floor
       s_round s_scalbn s_sin s_tan s_copysign s_rint w_acos w_atan2 w_log10 w_pow w_sqrt k_standard s_finite s_isnan s_lib_version"
 MFLAGS="-I$M/libm -I$M/include -include $HERE/port/mathconf.h"

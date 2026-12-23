@@ -1,18 +1,14 @@
-# Terminal for the Kindle 1
+# Terminal for the first Kindle
 
-A shell on the Kindle's own screen and keyboard: Home > Menu > Homebrew > Terminal.
-Status 2026-12-22: works on the device (root, typing, history, looking back, `top`, `vi`, symbols, letter
-sizes, leaving), with almost no ghosting.
-The beep, its note on the screen and the command name in the "Still running" question work there too.
+A shell on the Kindle's own screen and keyboard, with enough of a VT100 for programs like `vi` and `top`.
 
-It starts as root without a password: the password is only checked by `login` and `su`, and Amazon's
-`execserver`, which starts our programs, runs as root (`id` on the device says `uid=0(root)`).
+It starts as root and doesn't ask for a password, because the Kindle's own service that starts homebrew programs runs as root.
 So anyone holding the Kindle gets a root shell, and a wrong command can damage the system.
 
 ## Install
 Download [Terminal.zip](../../../../releases/latest/download/Terminal.zip) and unzip it onto the Kindle drive
-(needs the [launcher](../../README.md)).
-Leave the terminal before connecting USB. `start.sh` sets the folder, shell and prompt; `shellrc` holds aliases.
+(needs [Nell's launcher](../../README.md)).
+Then Home > Menu > Homebrew > Terminal. Leave the terminal before connecting USB. `start.sh` sets the folder, shell and prompt; `shellrc` holds aliases.
 
 ## Keys
 | | |
@@ -39,7 +35,7 @@ Alt and Shift can be held, or tapped first.
 - " beep " in the top right corner: the program beeped, or `vi` flashed the screen. It goes away with the next key.
   In `vi`, press Alt + 1 (Esc) twice: the note tells you that you are out of insert mode.
 - `vi` started without a file name can't save with `:wq` ("(null)" 1L, -1C). Use `:w NAME`, or `:q!` to leave.
-- No colours, and programs see a `vt100`.
+- No colors, and programs see a `vt100`.
 
 ## How it works
 - `port/vt.c` interprets the program's output (VT100 plus common Linux console and xterm commands), keeps

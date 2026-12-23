@@ -30,7 +30,7 @@ static struct { int size; char last[80]; } cfg = { 1, "" };
 
 static const struct font *F;        /* the eight styles of the chosen size */
 static int LH, CW;                  /* line height, width of a fixed cell */
-static int ox, oy, sw, sh;          /* text area: whole cells, centred on the screen */
+static int ox, oy, sw, sh;          /* text area: whole cells, centered on the screen */
 
 static int cx, cy;                  /* cursor, 0-based, in the text area */
 static int zfont = TEXT_FONT, zstyle;
@@ -678,7 +678,7 @@ static void find_games(void)
     qsort(game, games, sizeof *game, by_name);
 }
 
-static void centre(int y, int style, const char *s)
+static void center(int y, int style, const char *s)
 {
     text_draw((FB_W - text_width(&F[style], s)) / 2, y, &F[style], BLACK, s);
 }
@@ -689,7 +689,7 @@ static void draw_list(int sel, int rows, int top)
     char s[100];
 
     fb_clear(WHITE);
-    centre(LH / 2, TEXT_BOLD, "Interactive Fiction");
+    center(LH / 2, TEXT_BOLD, "Interactive Fiction");
     fb_rect(ox, LH * 2 - 4, sw, 2, BLACK);
     for (i = first; i < games && i < first + rows; i++) {
         int y = top + (i - first) * (LH + 8), n = i - first + 1, x;
@@ -703,17 +703,17 @@ static void draw_list(int sel, int rows, int top)
     }
     if (games > rows) {
         sprintf(s, "Page %d of %d", sel / rows + 1, (games - 1) / rows + 1);
-        centre(FB_H - 4 * LH - 16, 0, s);
+        center(FB_H - 4 * LH - 16, 0, s);
     }
     if (!games) {
-        centre(top + LH, 0, "No games found.");
-        centre(top + LH * 2, 0, "Copy some to homebrew/Frotz/games over USB:");
-        centre(top + LH * 3, 0, "files ending in .z3, .z5, .z8 or .zblorb");
+        center(top + LH, 0, "No games found.");
+        center(top + LH * 2, 0, "Copy some to homebrew/Frotz/games over USB:");
+        center(top + LH * 3, 0, "files ending in .z3, .z5, .z8 or .zblorb");
     }
     fb_rect(ox, FB_H - 3 * LH - 12, sw, 2, BLACK);
-    centre(FB_H - 3 * LH - 4, 0, "Wheel or number: choose.  Enter: play.");
-    centre(FB_H - 2 * LH - 4, 0, "Aa: text size.  Back: leave.");
-    centre(FB_H - LH - 4, 0, "While playing, Alt + H shows the keys.");
+    center(FB_H - 3 * LH - 4, 0, "Wheel or number: choose.  Enter: play.");
+    center(FB_H - 2 * LH - 4, 0, "Aa: text size.  Back: leave.");
+    center(FB_H - LH - 4, 0, "While playing, Alt + H shows the keys.");
 }
 
 static char *choose_game(void)

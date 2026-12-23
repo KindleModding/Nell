@@ -59,7 +59,7 @@ connecting the Kindle as a USB drive, or the drive can't be handed over.
 
 ## What works and what doesn't
 - `printf`, `malloc`, files, strings and floating-point numbers work. Floating point is done in software and is slow.
-- There is no maths library (`sin`, `sqrt`, `pow`). `apps/puzzles/build.sh` shows how to compile single functions from uClibc's source.
+- There is no math library (`sin`, `sqrt`, `pow`). `apps/puzzles/build.sh` shows how to compile single functions from uClibc's source.
 - No threads, and no linking to the Kindle's own shared libraries: today's linker rejects their old format.
 - Some library functions use calls that are too new for the kernel, among them `sleep()`, `time()`, `rename()`, `fstat()` and
   `opendir()`. See "Library traps" in [screen-and-keys.md](screen-and-keys.md) for what to use instead.

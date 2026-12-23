@@ -1,9 +1,9 @@
 /* A small terminal: takes the bytes a program prints, keeps the screen and the text that scrolled away.
- * Knows the VT100 commands and the common additions of the Linux console and xterm; no colours. */
+ * Knows the VT100 commands and the common additions of the Linux console and xterm; no colors. */
 #ifndef VT_H
 #define VT_H
 enum { VT_COLS = 88, VT_ROWS = 60, VT_KEEP = 2048 };        /* largest screen; lines kept in all */
-enum { A_BOLD = 1, A_UNDER = 2, A_REV = 4, A_BACK = 8 };    /* A_BACK: coloured background */
+enum { A_BOLD = 1, A_UNDER = 2, A_REV = 4, A_BACK = 8 };    /* A_BACK: colored background */
 
 struct cell { unsigned short ch; unsigned short at; };
 struct line { struct cell c[VT_COLS]; int wrapped; };       /* wrapped: goes on in the next line */

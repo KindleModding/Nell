@@ -251,7 +251,7 @@ static void use_size(int s)
 }
 static int columns(void) { return (FB_W - 8) / CW; }
 static int lines(void) { return (FB_H - 8) / LH; }
-static void centre(void) { ox = (FB_W - vt.cols * CW) / 2; oy = (FB_H - vt.rows * LH) / 2; repaint = 1; }
+static void center(void) { ox = (FB_W - vt.cols * CW) / 2; oy = (FB_H - vt.rows * LH) / 2; repaint = 1; }
 
 /* Start the shell. Returns what failed, or 0. */
 static const char *start_shell(const char *folder, const char *program)
@@ -501,7 +501,7 @@ static int press(int k)
         FILE *f;
         use_size((size + 1) % SIZES);
         vt_resize(columns(), lines());
-        centre(); tell_size();
+        center(); tell_size();
         view = vt.top; old_end = vt_end(); mark = -1; flash = 1;
         if ((f = fopen("settings", "w"))) { fprintf(f, "%d\n", size); fclose(f); }
         break;
@@ -630,7 +630,7 @@ int main(int argc, char **argv)
     }
     use_size(size);
     if (vt_open(columns(), lines())) return 1;
-    centre();
+    center();
     say("Sym: symbols and help.  Back: leave.\r\n");
     bad = start_shell(argc > 1 ? argv[1] : "/", argc > 2 ? argv[2] : "/bin/sh");
     if (bad) {

@@ -126,7 +126,7 @@ static void draw_view(void)
         shade = 2 + (side ? 5 : 0) + dist / (ONE * 3 / 2);
         if (shade > 12) shade = 12;
 
-        /* Outline: a vertical line where the wall face changes. Neighbouring
+        /* Outline: a vertical line where the wall face changes. Neighboring
          * cells of one flat wall share a face, so they don't get one. */
         wall = side ? 1000 + cy * 2 + (stepy > 0) : cx * 2 + (stepx > 0);
         edge = i && (wall != last_wall || top - last_top > 12 || last_top - top > 12);
