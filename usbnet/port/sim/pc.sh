@@ -17,4 +17,8 @@ cmp blob blob2; ok "copy there and back" $? 0
 [ -f idt ] || ssh-keygen -q -t ed25519 -N '' -f idt
 $K 'cat > /tmp/root/.ssh/authorized_keys; chmod 600 /tmp/root/.ssh/authorized_keys' < idt.pub
 ok "key login" "$(ssh $O -o BatchMode=yes -i idt $A 'echo yes')" yes
+ok "session outlives netwatchd" "$($K 'sleep 5; echo alive')" alive
+ok "and wancontrol" "$($K 'echo 43 > /proc/tcpreset; sleep 1; echo alive')" alive
+ok "without our protection it is cut" "$($K 'umount /proc/tcpreset; killall -CONT netwatchd; sleep 5; echo alive' 2>/dev/null)" ""
+$K 'killall -STOP netwatchd; mount -o bind /dev/null /proc/tcpreset'
 $K 'touch /tmp/done'

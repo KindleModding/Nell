@@ -9,11 +9,23 @@ HERE=`pwd`
 PATH=/usr/local/bin:/bin:/usr/bin:/usr/sbin:/sbin; export PATH
 loaded() { grep -q "^$1 " /proc/modules; }
 
+# Amazon's netwatchd cuts every network connection after 100 s without cellular data, through /proc/tcpreset.
+# wancontrol uses that switch too. While we are on, netwatchd is paused and the switch does nothing.
+protect() {
+    killall -STOP netwatchd 2>/dev/null
+    grep -q ' /proc/tcpreset ' /proc/mounts || mount -o bind /dev/null /proc/tcpreset
+}
+unprotect() {
+    if grep -q ' /proc/tcpreset ' /proc/mounts; then umount /proc/tcpreset; fi
+    killall -CONT netwatchd 2>/dev/null
+}
+
 turn_off() {
     killall dropbear 2>/dev/null
     [ -f $R/dhcp.pid ] && kill `cat $R/dhcp.pid`
     sleep 1
     ifconfig usb0 down
+    unprotect
     if loaded k1ether; then rmmod k1ether || return 1; fi
     cp $R/log "$HERE/last-log.txt" 2>/dev/null
     rm -rf /tmp/usbnet
@@ -38,6 +50,7 @@ turn_on() {
     fi
     if loaded g_file_storage; then rmmod g_file_storage || return 1; fi
     insmod ./k1ether.ko $MODULE_OPTIONS || return 1
+    protect || echo "ssh sessions may be cut off after 100 s"
     ifconfig usb0 $KINDLE netmask 255.255.255.0 up || return 1
     cd /
     $R/usbnet dhcp $KINDLE $PC </dev/null >>$R/log 2>&1 &

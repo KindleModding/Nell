@@ -83,6 +83,8 @@ original on install (`launcher/README.md`, "Serial-console root password").
 - `usbnet/` has our own network module, the ssh server, and scripts that rebuild Amazon's compiler and kernel tree
   well enough to reproduce `pdc.ko` exactly. Amazon's GPL source for 1.2:
   <http://kindle.s3.amazonaws.com/Kindle_src_1.2_299870016.tar>.
+- `/proc/tcpreset` (Amazon's addition): writing 42 cuts all TCP connections, 43 all but 127.0.0.1. `netwatchd` does so
+  after 100 s without data on `ppp0`, `wancontrol` when cellular goes on or off. `usbnet/` blocks it while on.
 - The shipped kernel uses devfs: serial ports are `/dev/tts/0..2`, not `/dev/ttyS*`.
 - `syscall()` needs the old ABI's base in the number (0x900000 + n); without it the kernel answers ENOSYS. qemu-arm doesn't care.
 - The real kernel boots in QEMU (`-M connex`): see `usbnet/port/sim/run.py`.

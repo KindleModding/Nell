@@ -13,6 +13,9 @@ cable() { echo $1 > $P/cable; }
 is() { [ "$2" = "$3" ] && echo "PASS $1" || echo "FAIL $1: '$2', not '$3'"; }
 events() { cat $P/events; }
 cable 1; sleep 2; is "drive mode announced" `events` 1; cable 0; sleep 2; is "and its end" `events` 2
+cp /t/libexecclient.so /lib/; LD_LIBRARY_PATH=/lib /t/netwatchd -d 1 -t 2    # Amazon's connection killer, in a hurry
+state() { sed -n 's/^State:[^A-Z]*\(.\).*/\1/p' /proc/`pidof netwatchd`/status; }
+sleep 1; is "netwatchd runs" `state` S
 cd /mnt/us/app
 go() { sh ./start.sh > /tmp/last-run.log 2>&1; echo $? > /tmp/exit; }
 go &
@@ -26,6 +29,7 @@ cable 1; sleep 3; is "back after replugging" "`ifconfig usb1 | grep -c HWaddr`" 
 cable 0; sleep 2; echo 0 > /tmp/key; sleep 5; is "exit when turned off" "`cat /tmp/exit`" 0; tail -1 /tmp/last-run.log
 is "nothing left running" "`ps | grep -e '[d]ropbear' -e '[u]sbnet'`" ""
 is "nothing left in /tmp" "`ls -d /tmp/usbnet 2>/dev/null`" ""
+is "netwatchd runs again" `state` S; is "reset switch back" "`grep -c tcpreset /proc/mounts`" 0
 is "module gone" "`grep -c simether /proc/modules`" 0
 cable 1; sleep 3; is "drive mode works again" `events` 3
 is "simulator complaints" `cat $P/bugs` 0

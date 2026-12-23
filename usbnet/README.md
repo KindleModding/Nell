@@ -45,6 +45,10 @@ WSL, with the entry running and the cable in. In an administrator PowerShell: `u
 - `port/usbnet.c`: the screen, and a small DHCP server. `port/oldcalls.c`: system calls this old kernel has, replacing the
   C library's newer ones. ssh server: Dropbear 2026.95 (`upstream/`, options in `port/localoptions.h`), with `scp` built in.
 - Everything runs from `/tmp/usbnet`, so `/mnt/us` can be unmounted afterwards.
+- Amazon's `netwatchd` cuts every TCP connection that isn't local after 100 s without cellular data, by writing 43 to
+  `/proc/tcpreset`; `wancontrol` does the same. While on, `start.sh` pauses `netwatchd` and covers the switch with `/dev/null`.
+  Seen on the device 2026-12-23 ("Broken pipe" after 104 s); with the fix a session lasted
+  the 4 minutes tried.
 - Amazon's `g_file_storage` can hang when unloaded right after loading. The launcher's 3 s wait avoids that.
 
 ## Build and test

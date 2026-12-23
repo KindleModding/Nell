@@ -4,11 +4,14 @@ Passed 2026-12-23, from WSL2: pings of all five sizes, ssh login (nearly instant
 drive mode, left on with ssh connected while using the Kindle's own screens. The pings ran on the old address, 192.168.15.244;
 it was moved to 192.168.17.x because the user's other Kindles use 15 and 16.
 
+The first version lost ssh after 104 s (Amazon's `netwatchd`, see README). Fixed in `start.sh`; confirmed the same day with
+`ssh root@192.168.17.244 'grep tcpreset /proc/mounts; sleep 240; echo still here'`.
+
 md5s of `kindle/USB Network/`:
 
     bbed76050c1374decfba6e97865c8011  dropbear
     8cfd7c0c211c64ffd077d8eb3eb94a89  k1ether.ko
-    305748c9ec69ae328ceb23b71b880175  start.sh
+    9cb4e0acf9d7c58c96abe6ac604f2c13  start.sh
     86acaf6ef2cb08c15d62fc1f5ec75076  usbnet
 
 1. Copy the folder `kindle/USB Network` into `homebrew` on the Kindle drive, eject, unplug the cable.

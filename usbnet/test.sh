@@ -16,18 +16,19 @@ cp "$S/usbnet.stub" "$W/app/usbnet"; cp "kindle/USB Network/usbnet" "$W/usbnet.r
 sed 's|modprobe g_file_storage|insmod /t/g_file_storage.ko|' "$FW/opt/etc/rc.d/init.d/usb" > "$W/usb"
 echo "root:$(openssl passwd -1 -salt k1simulx fiona):10933:0:99999:7:::" > "$W/shadow"
 KO="$FW/opt/lib/modules/2.6.10-lab126/kernel/drivers/usb/gadget"
-"$S/mkroot.sh" "$FW" "$W/ssh.ext2" "$S/init.ssh" out/ko/{k1simhc,simpdc,hostnet}.ko "$KO/g_file_storage.ko" out/pump "$W"/{usbnet.real,shadow,usb,app}
+"$S/mkroot.sh" "$FW" "$W/ssh.ext2" "$S/init.ssh" out/ko/{k1simhc,simpdc,hostnet}.ko "$KO/g_file_storage.ko" out/pump "$W"/{usbnet.real,shadow,usb,app} \
+    "$FW/opt/usr/sbin/netwatchd" "$(find -L "$FW/opt" -name libexecclient.so -type f | head -1)"
 "$S/mkroot.sh" "$FW" "$W/real.ext2" "$S/init.real" "kindle/USB Network/k1ether.ko" "$KO"/{pdc,g_file_storage}.ko
 timeout 100 out/dhcpcheck > "$W/dhcp.log" 2>&1 &
 timeout 30 unshare -rn bash "$S/ui.sh" "$W/ui" "$HERE/out/usbnet.pc" > "$W/ui.log" 2>&1 &
 python3 "$S/run.py" "$Q" "$W/kern" "$W/real.ext2" "$W/real.log" 40 null 2>/dev/null &
 for s in high full; do
-    python3 "$S/run.py" "$Q" "$W/kern" "$W/ssh.ext2" "$W/$s.log" 85 "unix:$W/$s/ser,server=on,wait=off" ${s}speed 2>/dev/null &
-    (sleep 1; timeout 75 unshare -rn python3 "$S/pcside.py" "$W/$s/ser" bash "$S/pc.sh" "$W/$s" > "$W/$s.pc.log" 2>&1) &
+    python3 "$S/run.py" "$Q" "$W/kern" "$W/ssh.ext2" "$W/$s.log" 115 "unix:$W/$s/ser,server=on,wait=off" ${s}speed 2>/dev/null &
+    (sleep 1; timeout 105 unshare -rn python3 "$S/pcside.py" "$W/$s/ser" bash "$S/pc.sh" "$W/$s" > "$W/$s.pc.log" 2>&1) &
 done
 wait
 for f in real high full; do grep -q K1SIM-END "$W/$f.log" || echo "FAIL: did not finish" >> "$W/$f.log"; done
-for f in high.pc full.pc; do grep -q 'PASS key login' "$W/$f.log" || echo "FAIL: did not finish" >> "$W/$f.log"; done
+for f in high.pc full.pc; do grep -q 'PASS without our protection' "$W/$f.log" || echo "FAIL: did not finish" >> "$W/$f.log"; done
 for f in "$W"/*.log; do echo "$(basename "$f"): $(grep -ac PASS "$f") passed"; grep -aE 'FAIL|Oops|SIM-BUG|Sanitizer|runtime error' "$f" || true; done
 if grep -qaE 'FAIL|Oops|SIM-BUG|Sanitizer|runtime error' "$W"/*.log; then echo "SOME TESTS FAILED"; exit 1; fi
 echo "ALL PASS"
