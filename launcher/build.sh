@@ -14,16 +14,16 @@ java -cp "$OUT:$OUT/classes:$CP" Verify $(cd "$OUT/classes" && find . -name '*.c
 printf 'Manifest-Version: 1.0\nMain-Class: org.k1.launcher.Launcher\n' > "$OUT/manifest"
 jar cfm "$HERE/kindle/K1Launcher.jar" "$OUT/manifest" -C "$OUT/classes" .
 
-P="$ROOT/uclibc-install/usr/arm-linux-uclibc/usr"
+P="$ROOT/toolchain/uclibc-install/usr/arm-linux-uclibc/usr"
 cc_arm() { # OUTPUT EXTRA...
   o=$1; shift
   arm-linux-gnueabi-gcc -mabi=apcs-gnu -mcpu=xscale -O2 -Wall -nostdlib -static -fno-builtin \
-    -I "$P/include" "$P/lib/crt1.o" "$P/lib/crti.o" "$@" "$HERE/k1screen.c" "$ROOT/fb/k1fb.c" \
-    "$ROOT/fb/fault.c" "$ROOT/bin/libgcc_compat.c" "$ROOT/toolchain/signbit.c" "$P/lib/libc.a" "$P/lib/crtn.o" \
+    -I "$P/include" "$P/lib/crt1.o" "$P/lib/crti.o" "$@" "$HERE/k1screen.c" "$ROOT/lib/k1fb.c" \
+    "$ROOT/lib/fault.c" "$ROOT/toolchain/libgcc_compat.c" "$ROOT/toolchain/signbit.c" "$P/lib/libc.a" "$P/lib/crtn.o" \
     "$ROOT/toolchain/gcc-softfloat/libgcc_softfloat_oabi.a" -o "$o"
 }
 cc_arm "$HERE/kindle/homebrew/k1screen"
-cc_arm "$OUT/k1screen.sim" -Wl,--wrap=ioctl "$ROOT/fb/sim/wrap.c"
+cc_arm "$OUT/k1screen.sim" -Wl,--wrap=ioctl "$ROOT/lib/sim/wrap.c"
 K="$HERE/kindle/homebrew/k1screen"
 if arm-linux-gnueabi-objdump -d "$K" | grep -E '(svc|swi)[[:space:]]+0x0+$'; then echo "FAIL: EABI syscalls" >&2; exit 1; fi
 for n in $(arm-linux-gnueabi-objdump -d "$K" | sed -nE 's/.*(svc|swi)[[:space:]]+0x0*90([0-9a-f]{4})$/\2/p' | sort -u); do

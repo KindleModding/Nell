@@ -3,8 +3,8 @@
 /extracted/
 /device-libs/
 
-# Build output (doom/kindle/ is kept: the exact files known to work on the device)
-/doom/out/
+# Build output (apps/doom/kindle/ is kept: the exact files known to work on the device)
+/apps/doom/out/
 *.o
 *.os
 *.oS
@@ -13,42 +13,46 @@
 *.so.*
 *.dep
 __pycache__/
-/bin/helloworld
-/bin/oabihello
-/bin/tc_float
-/bin/tc_test
-/fb/fbhello
-/fb/fbhello.old
-/fb/fbprobe
-/fb/fbbench
-/fb/fbsmall
-/fb/keytest
-/fb/room
+/toolchain/test/helloworld
+/toolchain/test/oabihello
+/toolchain/test/tc_float
+/toolchain/test/tc_test
+/lib/fbhello
+/lib/fbhello.old
+/lib/fbprobe
+/lib/fbbench
+/lib/fbsmall
+/lib/keytest
+/lib/room
 
 # The C library as built: needed by every program here, slow to rebuild
-!/uclibc-install/**/*.a
-!/uclibc-install/**/*.o
+!/toolchain/uclibc-install/**/*.a
+!/toolchain/uclibc-install/**/*.o
 !/toolchain/gcc-softfloat/libgcc_softfloat_oabi.a
 
-# Recreated by doom/get-src.sh; the WAD itself is in doom/kindle/
-/doom/src/
-/doom/wad/
+# Recreated by apps/doom/get-src.sh; the WAD itself is in apps/doom/kindle/doom/
+/apps/doom/src/
+/apps/doom/wad/
 
 # Launcher build output and UI emulation
 /launcher/out/
 
 # Frotz: unpacked by frotz/build.sh from upstream/ plus the patch
-/frotz/src/
-/frotz/out/
-/nethack/src/
-/nethack/out/
+/apps/frotz/src/
+/apps/frotz/out/
+/apps/nethack/src/
+/apps/nethack/out/
 
 # Terminal: build and test output
-/terminal/out/
+/apps/terminal/out/
 
 # Puzzles: unpacked by puzzles/build.sh from upstream/
-/puzzles/src/
-/puzzles/out/
+/apps/puzzles/src/
+/apps/puzzles/out/
 
 # USB network: Dropbear unpacked by build.sh from upstream/, build and test output
-/usbnet/out/
+/apps/usbnet/out/
+
+
+# Release zips, made by release.sh
+/dist/

@@ -5,7 +5,7 @@
 #include <fcntl.h>
 #include <string.h>
 #include <unistd.h>
-#include "../fb/k1fb.h"
+#include "../lib/k1fb.h"
 
 static int whole(int f, char *p, int n, int wr) {
     while (n > 0) {

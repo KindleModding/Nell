@@ -1,6 +1,6 @@
-# Homebrew launcher for the Kindle 1
+# Nell's launcher
 
-Starts native programs from the Kindle's own interface: Home > Menu > **Homebrew**.
+Starts native programs from the Kindle's own interface: Home > Menu > **Homebrew**. (On the Kindle it is called just that.)
 For firmware 1.2 (016-KU3-029987) and 1.2.1, see "Firmware versions". Status 2026-12-22, on 1.2:
 works on the device, with its own menu entry; Experimental stays.
 
@@ -18,7 +18,7 @@ works on the device, with its own menu entry; Experimental stays.
    `start.sh`, restores the screen with a full refresh, and resumes the interface.
 
 ## Add a program
-Example: `kindle/homebrew/Doom/start.sh`, which runs `/mnt/us/doom/doom` (copied separately, see `../doom`).
+Example: `../apps/doom/kindle/homebrew/Doom/start.sh`, which runs `/mnt/us/doom/doom`.
 Make a folder in `homebrew` with a `start.sh`; it starts in that folder. Names: letters, digits,
 space, `.`, `-`, `_`. The first 10 are shown. Output goes to `homebrew/last-run.log`.
 
@@ -66,11 +66,11 @@ into a folder `launcher`. Eject. On the serial console: `sh /mnt/us/launcher/set
 
 `check` compares md5s, because the class names are obfuscated and may differ in other versions.
 A factory reset should also restore `/opt` (from `/usr/default/opt.tar.gz`, per igorsk's blog).
-On the test device that archive is from 1.0.8, so `/opt` would go back to 1.0.8, not 1.2 (`../FIRMWARE.md`, "Flash layout").
+On the test device that archive is from 1.0.8, so `/opt` would go back to 1.0.8, not 1.2 (`../docs/firmware.md`, "Flash layout").
 
 ## Serial-console root password
 `install` (both the USB package and `setup.sh install`) also sets root's password back to the
-original **`fiona`**, so you can log in on the serial console (`../FIRMWARE.md`, "Serial console")
+original **`fiona`**, so you can log in on the serial console (`../docs/firmware.md`, "Serial console")
 without cracking the per-device `fionaNNNN`. `uninstall` restores whatever root's line was before.
 
 Why this is needed: on first boot Amazon's `/etc/rc.d/rcS.d/S15rpinit` (an obfuscated init script)
