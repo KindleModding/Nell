@@ -28,8 +28,8 @@ b() { fresh b; echo x >> "$W/b/opt/amazon/ebook/booklet/Home.jar"; B=$(delta b)
 c() { fresh c; O=$(kindle c "$s try; ls /opt/amazon/ebook/booklet; $s install")
   want "try restarts the interface" "$(echo "$O" | grep -c 'cvm: no process killed')" 1; want "try adds the launcher" "$(echo "$O" | grep -cE '^(K1Launcher|Experimental).jar$')" 2
   want "install during try refused" "$(echo "$O" | tail -1 | cut -c1-8)" "STOPPED:"; want "stock again after reboot" "$(delta c)" ""; }
-d() { # the first version (commit 132a597), which replaced Experimental.jar and a menu label
-  mkdir -p "$W/us/v1"; for f in setup.sh K1Launcher.jar; do git -C "$L" show 132a597:./kindle/$f > "$W/us/v1/$f"; done
+d() { # the first version (commit 06d16a3), which replaced Experimental.jar and a menu label
+  mkdir -p "$W/us/v1"; for f in setup.sh K1Launcher.jar; do git -C "$L" show 06d16a3:./kindle/$f > "$W/us/v1/$f"; done
   v1="K1_SRC=/mnt/us/v1 sh /mnt/us/v1/setup.sh install"; fresh d
   want "old version installs" "$(kindle d "$v1" | tail -1)" "Installed. Reboot to use it."
   want "check notices it" "$(kindle d "$s check" | cut -c1-8)" "STOPPED:"
