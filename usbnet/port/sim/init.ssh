@@ -1,0 +1,34 @@
+#!/bin/sh
+# first program of the emulated Kindle for test.sh's "ssh" runs: goes through everything start.sh can do
+export PATH=/bin:/sbin:/usr/bin
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; mount -t devpts devpts /dev/pts
+echo "root:x:0:0:root:/tmp/root:/bin/sh" > /etc/passwd; echo "root:x:0:" > /etc/group; cp /t/shadow /etc/shadow
+mkdir -p /etc/rc.d/init.d /mnt/us; mv /t/app /mnt/us/app; ifconfig lo 127.0.0.1 up; cp /t/usb /etc/rc.d/init.d/usb
+fs=0; grep -q fullspeed /proc/cmdline && fs=1
+echo "K1SIM up"; cd /t
+insmod k1simhc.ko fullspeed=$fs; insmod simpdc.ko; insmod hostnet.ko
+insmod g_file_storage.ko luns=2 removable serial_number=0000
+P=/sys/module/k1simhc/parameters
+cable() { echo $1 > $P/cable; }
+is() { [ "$2" = "$3" ] && echo "PASS $1" || echo "FAIL $1: '$2', not '$3'"; }
+events() { cat $P/events; }
+cable 1; sleep 2; is "drive mode announced" `events` 1; cable 0; sleep 2; is "and its end" `events` 2
+cd /mnt/us/app
+go() { sh ./start.sh > /tmp/last-run.log 2>&1; echo $? > /tmp/exit; }
+go &
+sleep 4; cable 1; sleep 3; ifconfig usb1 up -arp; /t/pump usb1 /dev/tts/0 &
+echo "K1SIM ready"; while [ ! -f /tmp/done ]; do sleep 1; done
+echo 10 > /tmp/key; sleep 3; is "exit when left on" "`cat /tmp/exit`" 0; tail -1 /tmp/last-run.log
+ps | grep -q '[d]ropbear' && echo "PASS server still there" || echo "FAIL server gone"; [ -s hostkey ] && echo "PASS host key kept" || echo "FAIL no hostkey"
+go &
+sleep 2; killall pump; cable 0; sleep 2; is "no event on unplugging" `events` 2
+cable 1; sleep 3; is "back after replugging" "`ifconfig usb1 | grep -c HWaddr`" 1; is "no event on plugging in" `events` 2
+cable 0; sleep 2; echo 0 > /tmp/key; sleep 5; is "exit when turned off" "`cat /tmp/exit`" 0; tail -1 /tmp/last-run.log
+is "nothing left running" "`ps | grep -e '[d]ropbear' -e '[u]sbnet'`" ""
+is "nothing left in /tmp" "`ls -d /tmp/usbnet 2>/dev/null`" ""
+is "module gone" "`grep -c simether /proc/modules`" 0
+cable 1; sleep 3; is "drive mode works again" `events` 3
+is "simulator complaints" `cat $P/bugs` 0
+cat /mnt/us/app/last-log.txt
+echo K1SIM-END
+sleep 100

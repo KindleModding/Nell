@@ -1,0 +1,4 @@
+#!/bin/sh
+# stands in for the screen: waits for a file with the exit status
+[ "$1" = dhcp ] && exec /t/usbnet.real "$@"
+rm -f /tmp/key; while [ ! -f /tmp/key ]; do sleep 1; done; s=`cat /tmp/key`; rm /tmp/key; exit $s

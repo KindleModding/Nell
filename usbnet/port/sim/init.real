@@ -1,0 +1,17 @@
+#!/bin/sh
+# test.sh's "real" run: Amazon's own pdc.ko and g_file_storage.ko with our k1ether.ko, loaded and unloaded in turn.
+# k1ether refuses to load unless the code it corrects is there, so loading twice shows that it puts it back.
+export PATH=/bin:/sbin:/usr/bin
+mount -t proc proc /proc; mount -t sysfs sysfs /sys; cd /t
+echo "K1SIM up"
+ok() { "$@" && echo "PASS $*" || echo "FAIL $*"; }
+gfs="insmod g_file_storage.ko luns=2 removable serial_number=0000"
+ok insmod pdc.ko; ok $gfs
+insmod k1ether.ko && echo "FAIL loaded over g_file_storage" || echo "PASS refused while g_file_storage is loaded"
+for i in 1 2 3; do
+    sleep 1     # Amazon's g_file_storage can hang if unloaded right after loading, with or without us
+    ok rmmod g_file_storage; ok insmod k1ether.ko; ok ifconfig usb0 192.168.17.244 netmask 255.255.255.0 up
+    ok rmmod k1ether; ok $gfs
+done
+echo K1SIM-END
+sleep 100

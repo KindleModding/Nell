@@ -49,3 +49,6 @@ __pycache__/
 # Puzzles: unpacked by puzzles/build.sh from upstream/
 /puzzles/src/
 /puzzles/out/
+
+# USB network: Dropbear unpacked by build.sh from upstream/, build and test output
+/usbnet/out/

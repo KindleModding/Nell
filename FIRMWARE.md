@@ -75,13 +75,17 @@ The factory `/usr/default/opt.tar.gz` ships `/etc/shadow` with the plain `fiona`
 (`$1$$QX/yqQDz/agb5VpB/24HY.`) before `S15rpinit` rewrites it. `launcher/` can restore that
 original on install (`launcher/README.md`, "Serial-console root password").
 
-## USB networking: not in the stock firmware
+## USB networking: not in the stock firmware, added by `usbnet/`
 
 - `modprobe.conf` aliases `usb0 → g_ether`, but **`g_ether.ko` is not shipped**.
-- Only USB gadget modules present: `g_file_storage.ko`, `g_zero.ko`, `pdc.ko`.
+- Only USB gadget modules present: `g_file_storage.ko`, `g_zero.ko`, `pdc.ko` (the ISP1761 controller driver).
 - Boot loads `g_file_storage luns=2` → USB mass storage (LUN0 = `/mnt/us`, LUN1 = SD).
-- Adding USB Ethernet would require cross-compiling a `g_ether` gadget module for
-  `2.6.10-lab126` PXA255 (Lab126 published the K1 kernel GPL source).
+- `usbnet/` has our own network module, the ssh server, and scripts that rebuild Amazon's compiler and kernel tree
+  well enough to reproduce `pdc.ko` exactly. Amazon's GPL source for 1.2:
+  <http://kindle.s3.amazonaws.com/Kindle_src_1.2_299870016.tar>.
+- The shipped kernel uses devfs: serial ports are `/dev/tts/0..2`, not `/dev/ttyS*`.
+- `syscall()` needs the old ABI's base in the number (0x900000 + n); without it the kernel answers ENOSYS. qemu-arm doesn't care.
+- The real kernel boots in QEMU (`-M connex`): see `usbnet/port/sim/run.py`.
 
 ## Updates and recovery
 
