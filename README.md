@@ -12,10 +12,10 @@ book who gets the Primer, an interactive book that can do rather more than show 
 1. **Check the firmware.** Home > Menu > Settings must show **Kindle 1.2** or **Kindle 1.2.1** at the bottom.
    If it is older, install [Amazon's 1.2 update](https://s3.amazonaws.com/G7G_FirmwareUpdates_WebDownloads/Update_kindle_1.2.bin) first (28 MB, straight from Amazon):
    copy it to the Kindle drive and do step 3, then check the version again and go on with step 2.
-2. Download [Update_homebrew_install.bin](../../releases/latest/download/Update_homebrew_install.bin), copy it to the
+2. Download [Update_nell_install.bin](../../releases/latest/download/Update_nell_install.bin), copy it to the
    top folder of the Kindle drive, and eject.
 3. Plug in the power adapter. Home > Menu > Settings > Menu > **Update Your Kindle** > OK.
-4. When Home is back, Menu has a new entry, **Homebrew**. The result is also in `homebrew-install.txt` on the drive.
+4. When Home is back, Menu has a new entry, **Homebrew**. The result is also in `nell-install.txt` on the drive.
 5. Download programs from the table, and unzip them onto the Kindle drive. Each zip has the folders it needs.
 
 Nell has been used on a real Kindle with 1.2. With 1.2.1 it has only been tested in a simulator.
@@ -27,7 +27,7 @@ Nell has been used on a real Kindle with 1.2. With 1.2.1 it has only been tested
 - This is a hobby project without any warranty. If your Kindle doesn't start any more, there are
   [ways to recover](launcher/README.md#if-something-goes-wrong), but not all of them have been tried.
 
-**To remove it**, do steps 2 and 3 with [Update_homebrew_uninstall.bin](../../releases/latest/download/Update_homebrew_uninstall.bin).
+**To remove it**, do steps 2 and 3 with [Update_nell_uninstall.bin](../../releases/latest/download/Update_nell_uninstall.bin).
 Don't put both files on the drive at once. Programs stay in the `homebrew` folder; delete them there.
 
 ## Programs

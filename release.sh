@@ -22,6 +22,6 @@ for app, name in APPS.items():
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, git("cat-file", "blob", f"HEAD:{top}{f}"))
 P
-cp launcher/kindle/Update_homebrew_install.bin launcher/kindle/Update_homebrew_uninstall.bin dist/
+cp launcher/kindle/Update_nell_install.bin launcher/kindle/Update_nell_uninstall.bin dist/
 (cd dist && sha256sum -- * > SHA256SUMS)
 ls -l dist

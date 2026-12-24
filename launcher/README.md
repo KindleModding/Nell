@@ -39,7 +39,7 @@ which adds `K1Launcher.jar` and sets the root password, and it copies `launch.sh
 else of Amazon's is changed.
 
 ## If something goes wrong
-- `homebrew-install.txt` on the drive says what the installer did, `homebrew/launcher.log` how the last startup went, and
+- `nell-install.txt` on the drive says what the installer did, `homebrew/launcher.log` how the last startup went, and
   `homebrew/last-run.log` what the last program printed.
 - The launcher counts startups that don't get as far as Home, and turns itself off after three. Installing it again turns it back on.
   This doesn't help if the Kindle hangs before the launcher is loaded.

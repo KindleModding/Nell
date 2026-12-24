@@ -1,8 +1,8 @@
 #!/bin/sh
 # Update script: remove the launcher. The homebrew folder, with the programs, stays.
 US=/mnt/us
-rm -f $US/Update_homebrew_uninstall*.bin $US/Update_299870015_299870021.bin
-sh $PWD/files/setup uninstall < /dev/null > $US/homebrew-install.txt 2>&1
+rm -f $US/Update_nell_uninstall*.bin $US/Update_299870015_299870021.bin
+sh $PWD/files/setup uninstall < /dev/null > $US/nell-install.txt 2>&1
 RET=$?
 sync
 exit $RET

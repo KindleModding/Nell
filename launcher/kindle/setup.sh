@@ -10,9 +10,7 @@ HERE=${K1_SRC:-/mnt/us/launcher}
 HB=${K1_HOME:-/mnt/us/homebrew}
 JAR=$EB/booklet/K1Launcher.jar
 STARTS=$EB/homebrew-starts  # the launcher's count of startups that failed
-BK=$EB/homebrew-backup      # made by the first version, which did replace two files
 TRY=/tmp/k1try
-PREFS=prefs/com.amazon.ebook.booklet.home/com.amazon.ebook.booklet.home.prefs.default
 SHADOW=${K1_SHADOW:-/etc/shadow}  # /etc is a symlink to the writable /opt/etc
 SHBK=$SHADOW.k1save               # root's line as it was before we touched it
 # The original Kindle 1 root password, "fiona" (MD5 crypt, empty salt). Restores plain
@@ -44,18 +42,6 @@ same() { # MD5 FILE
     [ "$1" = "$2" ]
 }
 
-old() { [ -f $BK/Experimental.jar ] && [ -f $BK/prefs.default ]; }
-
-undo_old() { # put back what the first version replaced
-    cp $BK/Experimental.jar $EB/booklet/ && cp $BK/prefs.default $EB/$PREFS \
-        && cmp $BK/Experimental.jar $EB/booklet/Experimental.jar && cmp $BK/prefs.default $EB/$PREFS \
-        || die "restore failed; the backup is still in $BK"
-    rm -f $JAR
-    sync
-    rm -r $BK
-    echo "Removed the first version of the launcher; the Experimental page is back."
-}
-
 check() {
     BAD=0
     while read SUM FILE; do
@@ -76,12 +62,10 @@ LIST
 
 case "$1" in
 check)
-    old && die "the first version of the launcher is installed; 'install' replaces it"
     check
     echo "All good. Nothing was changed."
     ;;
 try)
-    old && die "the first version of the launcher is installed; run 'uninstall' and reboot first"
     check
     [ -d $TRY ] && die "already tried since the last reboot; reboot first"
     mkdir $TRY && cp $EB/booklet/*.jar $TRY/ && cp $HERE/K1Launcher.jar $TRY/ && cmp $HERE/K1Launcher.jar $TRY/K1Launcher.jar \
@@ -93,7 +77,6 @@ try)
     ;;
 install)
     [ -d $TRY ] && die "'try' is active; reboot first"
-    old && undo_old
     check
     rm -f $STARTS
     cp $HERE/K1Launcher.jar $JAR.new && cmp $HERE/K1Launcher.jar $JAR.new && mv $JAR.new $JAR \
@@ -104,13 +87,10 @@ install)
     ;;
 uninstall)
     [ -d $TRY ] && die "'try' is active; reboot first"
-    if old; then undo_old; restore_shadow
-    else
-        [ -f $JAR ] || die "it is not installed"
-        rm $JAR; rm -f $STARTS
-        restore_shadow
-        sync
-    fi
+    [ -f $JAR ] || die "it is not installed"
+    rm $JAR; rm -f $STARTS
+    restore_shadow
+    sync
     echo "Uninstalled. Reboot to finish."
     ;;
 *)  echo "usage: sh setup.sh check | try | install | uninstall"; exit 2 ;;

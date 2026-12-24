@@ -11,7 +11,7 @@ head -c 120000 /dev/zero > "$W/simroot/dev/fb/0"; : > "$W/simroot/dev/misc/keybo
 echo 'echo "good $(pwd) $(for p in $(pidof java); do sed -n "s/^State:.//p" /proc/$p/status; done)" >> /mnt/us/homebrew/ran; sleep 1' | tee "$H/Good/start.sh" > "$H/Two Words/start.sh"
 echo 'echo broken >> /mnt/us/homebrew/ran; exit 3' > "$H/Broken/start.sh"; echo 'echo injected >> /mnt/us/homebrew/ran' > "$H/bad;name/start.sh"
 EB=opt/amazon/ebook; rm -rf "$W/root/opt"; cp -a "$L/../extracted/fw/opt" "$W/root/opt"
-mkdir -p "$W/root/opt/usr/etc"; cp "$L"/../extracted/fw/rootfs/usr/etc/*version.txt "$W/root/opt/usr/etc/"; cp "$L/kindle/Update_homebrew_install.bin" "$W/mnt/us/"
+mkdir -p "$W/root/opt/usr/etc"; cp "$L"/../extracted/fw/rootfs/usr/etc/*version.txt "$W/root/opt/usr/etc/"; cp "$L/kindle/Update_nell_install.bin" "$W/mnt/us/"
 cp "$L/kindle/K1Launcher.jar" "$W/root/$EB/booklet/"
 rm -rf "$W/bad"; mkdir "$W/bad"; cp -a "$W/root/opt" "$W/bad/"; echo junk > "$W/bad/$EB/booklet/K1Launcher.jar"
 rm -rf "$W/first"; mkdir "$W/first"; cp -a "$W/root/opt" "$W/first/"; mv "$W/first/$EB/booklet/K1Launcher.jar" "$W/first/$EB/booklet/A.jar"    # loads before Home
@@ -41,6 +41,6 @@ ok "list is redrawn identically afterwards" "cmp -s <(tail -c +1 list.png) back.
 ok "failures are shown" "! cmp -s list.png error.png && ! cmp -s error.png noexec.png"
 ok "turns itself off after 3 failed startups" "grep -q 'turned off' off.log && ! grep -q 'menu entry added' off.log && grep -q 'Booklet: Experiments' off.log"
 ok "a good startup resets the count" "[ ! -e $W/root/$EB/homebrew-starts ] && [ ! -e $W/first/$EB/homebrew-starts ]"
-ok "Settings accepts the update package" "[ \"\$(cat update.update)\" = /mnt/us/Update_homebrew_install.bin ]"
+ok "Settings accepts the update package" "[ \"\$(cat update.update)\" = /mnt/us/Update_nell_install.bin ]"
 ok "a corrupt launcher does not stop the interface" "grep -q 'failed to load: K1Launcher.jar' bad.log && grep -q 'Switched to Booklet: Home' bad.log"
 echo "screenshots: $W/run"; [ $F = 0 ] && echo "ALL PASS"; exit $F

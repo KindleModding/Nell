@@ -2,9 +2,9 @@
 # Update script, run as root by the Kindle's /usr/sbin/otaup from the unpacked package.
 # The interface is stopped meanwhile and starts again afterwards, without a reboot.
 US=/mnt/us
-LOG=$US/homebrew-install.txt
+LOG=$US/nell-install.txt
 SRC=$PWD/files
-rm -f $US/Update_homebrew_install*.bin $US/Update_299870016_299870021.bin    # or "Update Your Kindle" would offer it again
+rm -f $US/Update_nell_install*.bin $US/Update_299870016_299870021.bin    # or "Update Your Kindle" would offer it again
 
 {
     mv $SRC/launch.txt $SRC/launch.sh   # packed as .txt, or the updater would run it
@@ -13,8 +13,8 @@ rm -f $US/Update_homebrew_install*.bin $US/Update_299870016_299870021.bin    # o
         && cp $SRC/launch.sh $US/homebrew/launch.sh && cp $SRC/k1screen $US/homebrew/k1screen \
         && cmp $SRC/launch.sh $US/homebrew/launch.sh && cmp $SRC/k1screen $US/homebrew/k1screen
     RET=$?
-    [ $RET = 0 ] && echo "The homebrew launcher is installed: Home > Menu > Homebrew." \
-        || echo "The homebrew launcher was NOT installed. The reason is above."
+    [ $RET = 0 ] && echo "Nell is installed: Home > Menu > Homebrew." \
+        || echo "Nell was NOT installed. The reason is above."
 } < /dev/null > $LOG 2>&1
 sync
 exit $RET
