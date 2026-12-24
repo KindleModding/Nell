@@ -3,8 +3,7 @@
 [NetHack](https://www.nethack.org) 3.6.7 with its own interface for the e-ink screen and the Kindle's keyboard.
 
 ## Install and play
-Download [NetHack.zip](../../../../releases/latest/download/NetHack.zip) and unzip it onto the Kindle drive
-(needs [Nell's launcher](../../README.md)).
+Download [NetHack.zip](../../../../releases/latest/download/NetHack.zip) and unzip it onto the Kindle drive (needs [Nell's launcher](../../README.md)).
 
 | Key | |
 |---|---|
@@ -22,7 +21,7 @@ There is one game at a time: Back saves and leaves,
 and the next start goes on with it. `options.txt` sets name, role and other options for new games.
 
 ## Files
-| | |
+| File | |
 |---|---|
 | `kindle/NetHack/` | what goes on the device; `nethack`, `recover`, `nhdat`, `license` are built |
 | `build.sh` | unpacks `upstream/` + `port/kindle1.patch` into `src/` if missing, and builds |
@@ -36,21 +35,14 @@ and the next start goes on with it. `options.txt` sets name, role and other opti
 
 ## Design, and why
 - Version 3.6.7, because the newer 5.0.0 is twice the size and needs Lua.
-- Drawing happens in memory; the screen is updated only when a key is needed and none is waiting, so
-  several quick steps cost one update.
-- Messages fill their area downwards and never scroll: text over old text is unreadable without a full
-  refresh. That comes when the area is full, when a menu opens or closes, when the map scrolls, and
-  after 25 fast updates (`PARTIALS`).
-- An arrow marks the first message of the last turn. "Next page: more" appears only if one turn has more
-  text than fits. Short lists, such as what lies on the floor, are shown as messages.
-- Walls are lines, a closed door is an empty box, an open one a thick bar, corridors are squares, water
-  is waves, lava is white on black, boulders are balls, pets are underlined: there is no color.
+- Drawing happens in memory; the screen is updated only when a key is needed and none is waiting, so several quick steps cost one update.
+- Messages fill their area downwards and never scroll: text over old text is unreadable without a full refresh. That comes when the area is full, when a menu opens or closes, when the map scrolls, and after 25 fast updates (`PARTIALS`).
+- An arrow marks the first message of the last turn. "Next page: more" appears only if one turn has more text than fits. Short lists, such as what lies on the floor, are shown as messages.
+- Walls are lines, a closed door is an empty box, an open one a thick bar, corridors are squares, water is waves, lava is white on black, boulders are balls, pets are underlined: there is no color.
 - Three map sizes (Aa): 60 columns, 50, or all 79 in small type. The map jumps sideways at the edge.
 - After 10 minutes without a key it saves and leaves, so that the Kindle can sleep.
-- NetHack writes a checkpoint at each new level. After a crash or dead battery `start.sh` runs `recover`,
-  which turns it into a saved game. This and the 10-minute limit have only been tested in emulation.
-- Level data depend on how the compiler lays out structures, so NetHack's data tools are built for ARM too
-  and run under qemu.
+- NetHack writes a checkpoint at each new level. After a crash or dead battery `start.sh` runs `recover`, which turns it into a saved game. This and the 10-minute limit have only been tested in emulation.
+- Level data depend on how the compiler lays out structures, so NetHack's data tools are built for ARM too and run under qemu.
 
 ## Tests
 All parts but the random ones run in the ARM build and in a PC build with memory and arithmetic checks.

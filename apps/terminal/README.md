@@ -11,7 +11,7 @@ Download [Terminal.zip](../../../../releases/latest/download/Terminal.zip) and u
 Then Home > Menu > Homebrew > Terminal. Leave the terminal before connecting USB. `start.sh` sets the folder, shell and prompt; `shellrc` holds aliases.
 
 ## Keys
-| | |
+| Key | |
 |---|---|
 | Alt + letter | Ctrl + letter; Alt + C stops a program |
 | Alt + space, Alt + 1 | Tab, Esc |
@@ -32,14 +32,12 @@ Alt and Shift can be held, or tapped first.
 - Don't start Doom, Frotz or NetHack from it: both would read the same keyboard.
 - The Kindle's `cat` needs Ctrl + D twice (BusyBox 1.01; the same on any terminal).
 - Beeps are played on the speaker at the Kindle's own volume, and noted on the screen. `BEEP=off` in `start.sh` silences them.
-- " beep " in the top right corner: the program beeped, or `vi` flashed the screen. It goes away with the next key.
-  In `vi`, press Alt + 1 (Esc) twice: the note tells you that you are out of insert mode.
+- " beep " in the top right corner: the program beeped, or `vi` flashed the screen. It goes away with the next key. In `vi`, press Alt + 1 (Esc) twice: the note tells you that you are out of insert mode.
 - `vi` started without a file name can't save with `:wq` ("(null)" 1L, -1C). Use `:w NAME`, or `:q!` to leave.
 - No colors, and programs see a `vt100`.
 
 ## How it works
-- `port/vt.c` interprets the program's output (VT100 plus common Linux console and xterm commands), keeps
-  earlier lines and wraps them again when the letter size changes.
+- `port/vt.c` interprets the program's output (VT100 plus common Linux console and xterm commands), keeps earlier lines and wraps them again when the letter size changes.
 - `port/term.c` runs the shell on a pseudo-terminal, translates keys and updates the screen.
 - Few updates: output is shown after 40 ms of silence, or once a second when a program never stops.
 - No line-by-line scrolling: when the screen is full, the view jumps and leaves room below (`move_view`).
@@ -48,7 +46,5 @@ Alt and Shift can be held, or tapped first.
 
 ## Build and test
 `./build.sh` builds `kindle/Terminal/term`. `./test.sh` (~45 s) builds and tests everything:
-`compare.py` sends random output to `vt.c` and to tmux and compares the screens; `play.py` runs `start.sh`
-with the Kindle's own shell, `vi`, `more` and `top` from the firmware, a pretend screen and pretend keys,
-both as the ARM program and as a PC build with memory checks. Pictures land in `out/test/`.
+`compare.py` sends random output to `vt.c` and to tmux and compares the screens; `play.py` runs `start.sh` with the Kindle's own shell, `vi`, `more` and `top` from the firmware, a pretend screen and pretend keys, both as the ARM program and as a PC build with memory checks. Pictures land in `out/test/`.
 Emulation can't show ghosting or real speed.

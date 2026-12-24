@@ -1,19 +1,25 @@
 # Nell
 
-Homebrew for the first Kindle. Nell runs your own programs on the first-generation Kindle (2007), started from its own menu:
-**Home > Menu > Homebrew**. There is an installer that works over USB, with no soldering or serial cable, and
-six programs to go with it.
+Homebrew for the first Kindle. Nell runs your own programs on the first-generation Kindle (2007), started from its own menu: **Home > Menu > Homebrew**.
+There is an installer that works over USB, with no soldering or serial cable, and Kindle-ported programs to go with it.
 
-Amazon's code name for this Kindle was Fiona, after a character in Neal Stephenson's *The Diamond Age*. Nell is the girl in that
-book who gets the Primer, an interactive book that can do rather more than show text.
+Why Nell?
+Amazon's code name for this Kindle was Fiona, after a character in Neal Stephenson's *The Diamond Age*. Nell is the girl in that book who gets the Primer, an interactive book that can do rather more than show text.
+
+---
+
+> [!WARNING]
+> **LLM Disclosure**
+> The majority of this code was written by Claude Opus 5.6.
+> All code and functionality was guided, reviewed, tested, revised, criticized, and ultimately approved by me (sparklerfish).
+> All tools and programs were tested first in QEMU and then physically on my own Kindle 1.
 
 ## Install
 
 1. **Check the firmware.** Home > Menu > Settings must show **Kindle 1.2** or **Kindle 1.2.1** at the bottom.
-   If it is older, install [Amazon's 1.2 update](https://s3.amazonaws.com/G7G_FirmwareUpdates_WebDownloads/Update_kindle_1.2.bin) first (28 MB, straight from Amazon):
-   copy it to the Kindle drive and do step 3, then check the version again and go on with step 2.
-2. Download [Update_nell_install.bin](../../releases/latest/download/Update_nell_install.bin), copy it to the
-   top folder of the Kindle drive, and eject.
+   If it is older, install [Amazon's 1.2 update](https://s3.amazonaws.com/G7G_FirmwareUpdates_WebDownloads/Update_kindle_1.2.bin) first.
+   Copy it to the Kindle drive and do step 3, then check the version again and go on with step 2.
+2. Download [Update_nell_install.bin](../../releases/latest/download/Update_nell_install.bin), copy it to the top folder of the Kindle drive, and eject.
 3. Plug in the power adapter. Home > Menu > Settings > Menu > **Update Your Kindle** > OK.
 4. When Home is back, Menu has a new entry, **Homebrew**. The result is also in `nell-install.txt` on the drive.
 5. Download programs from the table, and unzip them onto the Kindle drive. Each zip has the folders it needs.
@@ -21,18 +27,16 @@ book who gets the Primer, an interactive book that can do rather more than show 
 Nell has been used on a real Kindle with 1.2. With 1.2.1 it has only been tested in a simulator.
 
 **Good to know**
-- The installer changes the root password to **`fiona`**, as it was before Amazon's first-boot script changed it. It is needed
-  only for ssh and the serial console. Uninstalling puts the old one back.
+- The installer changes the root password to **`fiona`**, as it was before Amazon's first-boot script changed it. It is needed only for ssh and the serial console. Uninstalling puts the old one back.
 - Apart from that password, nothing of Amazon's is changed, and the firmware version stays the same.
-- This is a hobby project without any warranty. If your Kindle doesn't start any more, there are
-  [ways to recover](launcher/README.md#if-something-goes-wrong), but not all of them have been tried.
+- This is a hobby project without any warranty. If your Kindle doesn't start any more, there are [ways to recover](launcher/README.md#if-something-goes-wrong), but not all of them have been tried.
 
 **To remove it**, do steps 2 and 3 with [Update_nell_uninstall.bin](../../releases/latest/download/Update_nell_uninstall.bin).
 Don't put both files on the drive at once. Programs stay in the `homebrew` folder; delete them there.
 
 ## Programs
 
-| | | |
+| Program | | |
 |---|---|---|
 | [Doom](apps/doom) | the shareware episode, turn by turn in black and white | [Doom.zip](../../releases/latest/download/Doom.zip) |
 | [Frotz](apps/frotz) | text adventures, with Zork I, II and III | [Frotz.zip](../../releases/latest/download/Frotz.zip) |
@@ -66,17 +70,14 @@ Some builds and tests need the Kindle's own firmware, unpacked in `extracted/`. 
 
 Nell builds on what others found out about this Kindle and wrote down:
 
-- **Igor Skochinsky**, on his blog *Reversing Everything*, took the first Kindle apart within weeks of its release. His series "Hacking the Kindle"
-  ([part 1: console](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-1-getting-console.html),
-  [part 2: bootloader and updates](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-2-bootloader-and.html),
-  [part 3: root shell and runtime system](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-3-root-shell-and.html)) is where the serial
+- **Igor Skochinsky**, on his blog *Reversing Everything*, took the first Kindle apart within weeks of its release. His series "Hacking the Kindle" is where the serial
   console's pins, the service menu, and the idea of restoring the original root password come from.
-- **DairyKnight**, on the MobileRead forums, described [how Amazon's booklets work](https://www.mobileread.com/forums/showthread.php?t=59828) and
-  suggested [using one as a launcher](https://www.mobileread.com/forums/showthread.php?t=51860).
-- **TadW**, also on MobileRead, collected the [links to Amazon's published source code](https://www.mobileread.com/forums/showthread.php?t=39776). The USB Network module
-  is built with the compiler and kernel source found there.
-- **The MobileRead Wiki** ([hardware](https://wiki.mobileread.com/wiki/Kindle_Hardware_Index), [firmware](https://wiki.mobileread.com/wiki/Kindle_Firmware)) and the
-  [Kindle Modding Wiki](https://kindlemodding.org/), for hardware and firmware details.
+   - [part 1: console](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-1-getting-console.html)
+   - [part 2: bootloader and updates](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-2-bootloader-and.html)
+   - [part 3: root shell and runtime system](http://igorsk.blogspot.com/2007/12/hacking-kindle-part-3-root-shell-and.html)
+- **DairyKnight**, on the MobileRead forums, described [how Amazon's booklets work](https://www.mobileread.com/forums/showthread.php?t=59828) and suggested [using one as a launcher](https://www.mobileread.com/forums/showthread.php?t=51860).
+- **TadW**, also on MobileRead, collected the [links to Amazon's published source code](https://www.mobileread.com/forums/showthread.php?t=39776). The USB Network module is built with the compiler and kernel source found there.
+- **The MobileRead Wiki** ([hardware](https://wiki.mobileread.com/wiki/Kindle_Hardware_Index), [firmware](https://wiki.mobileread.com/wiki/Kindle_Firmware)) and the [Kindle Modding Wiki](https://kindlemodding.org/), for hardware and firmware details.
 - **yifanlu and NiLuJe**, for [KindleTool](https://github.com/NiLuJe/KindleTool), which makes the installer packages.
 - **David Brownell**, whose USB gadget drivers for Linux the USB Network module is modeled on.
 

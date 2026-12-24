@@ -1,19 +1,15 @@
 # Frotz on the first Kindle
 
-Plays text adventures, such as Infocom's and most modern ones (Z-machine versions 1-5, 7 and 8), in book-like type. Based on
-[Frotz](https://gitlab.com/DavidGriffith/frotz) 2.55. It comes with Zork I, II and III, which
-Microsoft released [under the MIT license](https://github.com/historicalsource).
+Plays text adventures, such as Infocom's and most modern ones (Z-machine versions 1-5, 7 and 8), in book-like type. Based on [Frotz](https://gitlab.com/DavidGriffith/frotz) 2.55. It comes with Zork I, II and III, which Microsoft released [under the MIT license](https://github.com/historicalsource).
 
 ## Install and play
-Download [Frotz.zip](../../../../releases/latest/download/Frotz.zip) and unzip it onto the Kindle drive
-(needs [Nell's launcher](../../README.md)).
-More games go in `homebrew/Frotz/games`: `.z3`, `.z5`, `.z8`, `.zblorb` and so on, for example from
-ifdb.org. Saved games are in `homebrew/Frotz/saves/GAME/`. Alt + H shows the keys while playing.
+Download [Frotz.zip](../../../../releases/latest/download/Frotz.zip) and unzip it onto the Kindle drive (needs [Nell's launcher](../../README.md)).
+More games go in `homebrew/Frotz/games`: `.z3`, `.z5`, `.z8`, `.zblorb` and so on, for example from ifdb.org. Saved games are in `homebrew/Frotz/saves/GAME/`. Alt + H shows the keys while playing.
 
 The Kindle can't go to sleep while Frotz is open, so leave the game with Back or Home when you are done.
 
 ## Files
-| | |
+| File | |
 |---|---|
 | `kindle/Frotz/` | exactly what goes on the device |
 | `build.sh` | unpacks `upstream/` + `port/kindle1.patch` into `src/` if missing, builds `kindle/Frotz/frotz` |
@@ -26,20 +22,15 @@ The Kindle can't go to sleep while Frotz is open, so leave the game with Back or
 After changing `src/`, regenerate the patch; `src/` is not in git.
 
 ## Design, and why
-- Everything is drawn in memory. Only when a key is needed is memory compared with what the screen
-  last showed, and the changed rectangle updated. Letters typed during an update appear together.
+- Everything is drawn in memory. Only when a key is needed is memory compared with what the screen last showed, and the changed rectangle updated. Letters typed during an update appear together.
 - The cursor hides while you type and returns after 2 s. Otherwise it would leave a ghost between all letters.
 - The list of games marks the choice with a small arrow, because a black bar would leave ghosts of itself.
 - Pure black and white: any gray doubles the update time.
-- When more than a third of the screen's height changes, it does a full refresh (about 1.1 s, with a flash), which
-  removes all ghosts. If full refreshes come less often, ghosts soon make the text unreadable.
+- When more than a third of the screen's height changes, it does a full refresh (about 1.1 s, with a flash), which removes all ghosts. If full refreshes come less often, ghosts soon make the text unreadable.
 - Partial updates reach 8 to 16 rows past what changed; see "Screen" in `../../docs/screen-and-keys.md`.
-- All fonts of one size share a line height and a fixed-cell width, because Frotz's core mixes
-  them when it computes columns. Sizes: 72, 57 or 48 columns; Aa in the list of games.
+- All fonts of one size share a line height and a fixed-cell width, because Frotz's core mixes them when it computes columns. Sizes: 72, 57 or 48 columns; Aa in the list of games.
 - Leaving a game restarts the program, which then shows the list: the core can't be run twice.
 - No pictures, sound, color or Font 3 (Beyond Zork's map falls back to letters); version 6 is refused.
 
 ## Tests
-The three Zorks must give the same transcript as Frotz's plain PC version with the same commands and
-random numbers. Praxix must pass; strictz and TerpEtude must run. Every picture must be the
-same from the ARM build and a PC build with memory and arithmetic checks.
+The three Zorks must give the same transcript as Frotz's plain PC version with the same commands and random numbers. Praxix must pass; strictz and TerpEtude must run. Every picture must be the same from the ARM build and a PC build with memory and arithmetic checks.
